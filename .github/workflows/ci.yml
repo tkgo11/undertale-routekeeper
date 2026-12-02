@@ -177,3 +177,45 @@ jobs:
     uses: ./.github/workflows/authentic.yml
     permissions:
       contents: write
+
+  publish-public-beta:
+    # One explicitly requested release; ordinary pushes, PRs and forks cannot publish.
+    if: github.event_name == 'push' && github.repository == 'tkgo11/undertale-routekeeper' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.head_commit.message == 'release: publish Windows beta 0.1.0-beta.1'
+    needs: synthetic
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          lfs: false
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Retrieve only the verified Windows package from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download "$GITHUB_RUN_ID" --name routekeeper-beta-win-x64 --dir release-assets
+          test -f release-assets/routekeeper-beta-win-x64.zip
+          test "$(find release-assets -type f | wc -l)" -eq 1
+          python tools/verify_beta_package.py release-assets/routekeeper-beta-win-x64.zip
+          (cd release-assets && sha256sum routekeeper-beta-win-x64.zip > SHA256SUMS.txt)
+      - name: Publish separate prerelease (never the private development draft)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.1.0-beta.1
+          cat > /tmp/routekeeper-release-notes.md <<'NOTES'
+          Windows 10/11 x64 portable public beta. Download the ZIP, extract the entire archive into a normal local folder, and run RouteKeeper.Beta.Windows.exe. No developer SDK, Python installation or administrator privileges are needed. Use your own legitimate UNDERTALE installation.
+
+          The owner reports successful manual testing; the exact test matrix and independent gameplay/Steam-account compatibility are not established. This is an experimental prerelease, not general gameplay certification. Unknown game builds may be refused. Keep the existing save, Steam Cloud, consent, watchdog and recovery guards. Local recovery does not restore Steam account history. Read the [bilingual tester guide](https://github.com/tkgo11/undertale-routekeeper/blob/main/docs/beta-tester.md) before starting. Report bugs without personal saves, credentials or proprietary game files.
+
+          The package contains the application, pinned dependencies, corresponding compiler source and notices, but no original/patched game data or personal saves. Verify the ZIP against SHA256SUMS.txt. Unsigned builds may trigger Windows trust prompts; do not disable security protections.
+          NOTES
+          gh release create "$tag" release-assets/routekeeper-beta-win-x64.zip release-assets/SHA256SUMS.txt --target "$GITHUB_SHA" --title "ROUTEKEEPER 0.1.0-beta.1 (Windows public beta)" --notes-file /tmp/routekeeper-release-notes.md --prerelease --latest=false

@@ -1026,3 +1026,12 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+## Public beta distribution (2026-12-02 KST)
+
+Owner reports successful manual testing and requests distribution. Exact test
+scope, build identity and independent gameplay evidence were not supplied. Public
+beta only: publish the verified Windows ZIP and SHA-256 checksum from the same
+successful synthetic CI run using a separate prerelease tag. Keep the private
+input draft, exact-profile refusals, legacy Run NO-GO and native safety gates.
+No gameplay or compatibility promotion. No automatic publication on ordinary pushes.

@@ -1,5 +1,24 @@
 # ROUTEKEEPER
 
+## Download / 다운로드
+
+[Public beta downloads](https://github.com/tkgo11/undertale-routekeeper/releases) — Windows 10/11 x64.
+If no public beta is listed yet, the release has not been published. Download
+`routekeeper-beta-win-x64.zip`, verify it against `SHA256SUMS.txt`, extract the
+whole archive, and run `RouteKeeper.Beta.Windows.exe`. No SDK or administrator
+privileges are needed. Use your own legitimate UNDERTALE installation.
+Read the [English/한국어 tester guide](docs/beta-tester.md) before launching.
+
+공개 베타 ZIP을 내려받아 전체 압축을 풀고 `RouteKeeper.Beta.Windows.exe`를 실행하세요.
+정품 UNDERTALE이 필요합니다. 미확인 빌드에서는 실행이 거부될 수 있으며,
+Steam 계정 기록 및 클라우드 동기화 복구는 보장되지 않습니다.
+
+The owner reports successful manual testing on 2026-12-02 KST; exact build,
+scenario coverage and independent native/gameplay evidence were not supplied.
+Public beta distribution does not promote InspectedOnly, approve legacy Run,
+or remove any safety gate. The private development draft is not a download.
+
+
 Current human-guided beta work: [Beta Tester guide (English/한국어)](docs/beta-tester.md).
 The Windows WPF application prepares an exact verified separate game copy, guides
 human-controlled testing, and records versioned local step results, reviewed
@@ -22,7 +41,7 @@ Development of native UNDERTALE route guidance. The implementation now
 includes five ending families, 18 specific Neutral targets plus Any, Pacifist
 Stay/Leave variants, live state bindings, objectives/progress, bilingual settings
 and scoped pre-decision protections. The pixel UI now uses native-style submenus,
-a compact HUD and a licensed Korean bitmap font. **Runtime-unverified; not release-ready.** Default same-account Run is code-disabled
+a compact HUD and a licensed Korean bitmap font. **Experimental public beta only; stable gameplay certification remains unverified.** Default same-account Run is code-disabled
 (NO-GO), including the original runner; read-only Preflight remains available.
 
 Game data compiles with a persistent GML controller, original-style EN/KR UI and

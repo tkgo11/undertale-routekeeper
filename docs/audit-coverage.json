@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "audit_date": "2026-11-04",
+  "audit_date": "2026-12-02",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
@@ -46,18 +46,18 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 9953,
-      "lines": 179,
-      "sha256": "09d6076727038fe5c226f504c724039b1d6025f2489908cef8bda8e7bc5ed910",
+      "bytes": 13032,
+      "lines": 221,
+      "sha256": "62e7493940d886aa3e50900c04fcb75e0988e2fb5023c7e0f95e92cd3ecc2886",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
-      "verification": "PASS",
-      "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
-      "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
+      "limitations": "No independent native/gameplay certification or compatibility promotion.",
       "findings": [
         "A11"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": ".gitignore",
@@ -99,16 +99,16 @@
     },
     {
       "path": "README.md",
-      "bytes": 6475,
-      "lines": 107,
-      "sha256": "9511dfb651ea8db63f9b3ab4b9e21f31e9322fe3bc1c41a77b786f2366e1ba40",
+      "bytes": 7641,
+      "lines": 126,
+      "sha256": "3762afa4efb5d6d54224cde8f5e710477b8963efefe57738d4cbd6ac6322420c",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
-      "verification": "PASS",
-      "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
-      "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
+      "limitations": "No independent native/gameplay certification or compatibility promotion.",
       "findings": [],
-      "reviewed_against_head": "9a105dac3a72e1a9a25a8a9cc91765d1138d81e4"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "RouteKeeper.slnx",
@@ -125,16 +125,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 67629,
-      "lines": 1028,
-      "sha256": "5a037b79fe8d85f7fdf31fbfbcd6d87eb15f8d58440ac9165566c2eacd7c2cbe",
+      "bytes": 68157,
+      "lines": 1037,
+      "sha256": "354609e7a4a37692e5c3fc9cc438d016094a62918dd9ba44d17d4aeaf64cfb75",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
-      "verification": "PASS",
-      "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
-      "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
+      "limitations": "No independent native/gameplay certification or compatibility promotion.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -448,16 +448,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 68163,
-      "lines": 981,
-      "sha256": "ee654abec28cac1ae37fb1e7dd796577d735b6407ee0b6e83e30d26bda308a27",
+      "bytes": 68758,
+      "lines": 991,
+      "sha256": "f73aa6fb3cb0b77ed4a90c8ba74e5c2b76028bc0f69173ea8c41f4dba8603aec",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
-      "verification": "PASS",
-      "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
-      "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
+      "limitations": "No independent native/gameplay certification or compatibility promotion.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/ui-fonts.md",

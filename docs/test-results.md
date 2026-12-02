@@ -979,3 +979,13 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+## Public beta distribution verification (2026-12-02 KST)
+
+Owner-reported manual testing: successful, scope unspecified; independent
+native/gameplay verification remains NOT_RUN. Main CI run 41929313599 at
+083c6092809d4ce609ecf7f9cfdcc49007d2829e reported success for all four synthetic
+matrix jobs and the Windows package step; authentic structural job skipped.
+Its artifacts were no longer listed at inspection. New release workflow execution
+and public asset verification remain NOT_RUN at time of this change; publishing
+requires the new run's successful matrix and fresh ZIP verification.
