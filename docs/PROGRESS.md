@@ -1035,3 +1035,11 @@ beta only: publish the verified Windows ZIP and SHA-256 checksum from the same
 successful synthetic CI run using a separate prerelease tag. Keep the private
 input draft, exact-profile refusals, legacy Run NO-GO and native safety gates.
 No gameplay or compatibility promotion. No automatic publication on ordinary pushes.
+
+## Player-facing repository presentation (2026-12-03 KST)
+
+Reorganized the public README around download, features, setup, compatibility and
+FAQ; added a Korean landing page, original SVG branding, contribution guidance
+and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
+profile, release workflow or safety policy was changed. Reference layouts:
+UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.

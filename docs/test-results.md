@@ -993,3 +993,10 @@ requires the new run's successful matrix and fresh ZIP verification.
 Initial release workflow run 46908648292 failed before jobs started; the release
 predicate contained an unquoted YAML colon. Folded scalar syntax corrects that
 parse defect; no new successful execution is claimed yet.
+
+## Repository presentation checks (2026-12-03 KST)
+
+Documentation-only changes: relative file targets and audit hashes checked
+against the candidate tree; SVG is original artwork, not runtime evidence.
+GitHub rendered appearance and new CI execution remain NOT_RUN at editing time.
+No change to gameplay, compatibility or private-input verification status.

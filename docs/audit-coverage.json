@@ -5,9 +5,9 @@
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
   "tracked_baseline_count": 159,
-  "files_count": 319,
+  "files_count": 325,
   "coverage_counts": {
-    "MANUAL_FULL_TEXT": 229,
+    "MANUAL_FULL_TEXT": 235,
     "SELF_MANIFEST_FULL_SET_CHECK": 1,
     "BINARY_FULL_DECODE_AND_PROVENANCE": 1,
     "GENERATED_FULL_BYTE_COMPARISON": 50,
@@ -28,6 +28,32 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [],
       "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 538,
+      "lines": 25,
+      "sha256": "708aabc422f85ee13d0b3137f1b818360a1da56121985a77f481166a737c06f2",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 334,
+      "lines": 17,
+      "sha256": "0374f090cfc17e8a32052fdc8149aaca67355b37a8f74552206ec7bc2a15ae2e",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
     },
     {
       "path": ".github/workflows/authentic.yml",
@@ -86,6 +112,32 @@
       "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
     },
     {
+      "path": "CONTRIBUTING.md",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 1554,
+      "lines": 31,
+      "sha256": "6ad18f0c9531645ee971d1d926478738c9277a6cc482569acd62f3a9efecd7b8",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
+    },
+    {
+      "path": "DEVELOPMENT.md",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 7713,
+      "lines": 128,
+      "sha256": "52946036b4cad332665c5299619b1d32ba203455d5d0488a0e06777e87b2cfc2",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
+    },
+    {
       "path": "Directory.Build.props",
       "bytes": 230,
       "lines": 8,
@@ -98,17 +150,30 @@
       "findings": []
     },
     {
+      "path": "README.ko.md",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 3381,
+      "lines": 57,
+      "sha256": "4dd65826e0b6099b1cb1333214579469d54876bdd2bbda0c725ceebe2540022a",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
+    },
+    {
       "path": "README.md",
-      "bytes": 7641,
-      "lines": 126,
-      "sha256": "3762afa4efb5d6d54224cde8f5e710477b8963efefe57738d4cbd6ac6322420c",
+      "bytes": 6008,
+      "lines": 121,
+      "sha256": "04d3a048f34f466cf637f327ffdaa8defad7915344b57725fc9a9f692677e158",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
-      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
-      "limitations": "No independent native/gameplay certification or compatibility promotion.",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
     },
     {
       "path": "RouteKeeper.slnx",
@@ -125,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 68157,
-      "lines": 1037,
-      "sha256": "354609e7a4a37692e5c3fc9cc438d016094a62918dd9ba44d17d4aeaf64cfb75",
+      "bytes": 68604,
+      "lines": 1045,
+      "sha256": "0556d93870f13e78c51e035e56a7fe25d3332aa5eb8b62757825759d389d4506",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
-      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
-      "limitations": "No independent native/gameplay certification or compatibility promotion.",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -265,6 +330,19 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [],
       "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+    },
+    {
+      "path": "docs/images/routekeeper-banner.svg",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "findings": [],
+      "bytes": 1507,
+      "lines": 17,
+      "sha256": "18b64561f5998ac2a6bef4de18591cd8c20565b092c0f3b3a91a5ddba1dacc72",
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a",
+      "verification": "NOT_RUN",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked."
     },
     {
       "path": "docs/installer.md",
@@ -448,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 68977,
-      "lines": 995,
-      "sha256": "3a3c72cf9a324170e68105fb66fcbb02258fd3a77324968d186168199c363ae5",
+      "bytes": 69335,
+      "lines": 1002,
+      "sha256": "841781f12ddbb687b6f0cdc21f6e139b34d98722b07620057e86476bfe77cf1e",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
-      "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
-      "limitations": "No independent native/gameplay certification or compatibility promotion.",
+      "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
+      "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "da4ca719f355455794dc4e2ad2fb7e5ca38a3dea"
+      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
     },
     {
       "path": "docs/ui-fonts.md",
