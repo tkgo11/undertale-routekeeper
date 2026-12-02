@@ -989,3 +989,7 @@ matrix jobs and the Windows package step; authentic structural job skipped.
 Its artifacts were no longer listed at inspection. New release workflow execution
 and public asset verification remain NOT_RUN at time of this change; publishing
 requires the new run's successful matrix and fresh ZIP verification.
+
+Initial release workflow run 46908648292 failed before jobs started; the release
+predicate contained an unquoted YAML colon. Folded scalar syntax corrects that
+parse defect; no new successful execution is claimed yet.

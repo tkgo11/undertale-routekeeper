@@ -46,9 +46,9 @@
     },
     {
       "path": ".github/workflows/ci.yml",
-      "bytes": 13032,
-      "lines": 221,
-      "sha256": "62e7493940d886aa3e50900c04fcb75e0988e2fb5023c7e0f95e92cd3ecc2886",
+      "bytes": 13041,
+      "lines": 222,
+      "sha256": "01474db769fc655eb47cad792f7d3f8a8bd9fc57a3bb7c95fd13a214377e2943",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
@@ -57,7 +57,7 @@
       "findings": [
         "A11"
       ],
-      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+      "reviewed_against_head": "da4ca719f355455794dc4e2ad2fb7e5ca38a3dea"
     },
     {
       "path": ".gitignore",
@@ -448,16 +448,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 68758,
-      "lines": 991,
-      "sha256": "f73aa6fb3cb0b77ed4a90c8ba74e5c2b76028bc0f69173ea8c41f4dba8603aec",
+      "bytes": 68977,
+      "lines": 995,
+      "sha256": "3a3c72cf9a324170e68105fb66fcbb02258fd3a77324968d186168199c363ae5",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed public beta distribution change; new CI execution pending.",
       "limitations": "No independent native/gameplay certification or compatibility promotion.",
       "findings": [],
-      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+      "reviewed_against_head": "da4ca719f355455794dc4e2ad2fb7e5ca38a3dea"
     },
     {
       "path": "docs/ui-fonts.md",

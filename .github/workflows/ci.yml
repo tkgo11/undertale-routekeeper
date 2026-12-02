@@ -180,7 +180,8 @@ jobs:
 
   publish-public-beta:
     # One explicitly requested release; ordinary pushes, PRs and forks cannot publish.
-    if: github.event_name == 'push' && github.repository == 'tkgo11/undertale-routekeeper' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.head_commit.message == 'release: publish Windows beta 0.1.0-beta.1'
+    if: >-
+      github.event_name == 'push' && github.repository == 'tkgo11/undertale-routekeeper' && github.ref == 'refs/heads/main' && github.event.repository.private == false && github.event.head_commit.message == 'release: publish Windows beta 0.1.0-beta.1'
     needs: synthetic
     runs-on: ubuntu-latest
     permissions:
