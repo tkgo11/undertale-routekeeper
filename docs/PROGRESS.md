@@ -1,5 +1,21 @@
 # Progress and resumption
 
+## Intermediate Genocide transition snapshots — 2026-12-10 UTC
+
+The source-modeled Genocide witness now exposes all four settled regional kill
+counters, required encounter flags, the stage-completion flag and Snowdrake
+availability. The model can expose an ordinary kill before overworld settlement
+for a mixed encounter. Late NEO abandonment is decided using the settled
+Hotland/CORE count and persists after the pending NEO kill is banked. Sans
+advances the final objective without increasing the modeled kill total.
+
+Core compares both Genocide variants against a supported slice of the native
+state adapter and the emitted route and objective rules. The model leaves
+ordinary EXP, LV, exact room and plot unobserved. Decisions and the original
+conditional-slice audit continue to provide separate policy and source evidence.
+See [test-results.md](test-results.md) for evidence and limitations. Native gameplay
+is NOT_RUN. The compatibility profile remains InspectedOnly and legacy Run remains NO-GO.
+
 ## Human-guided beta implementation — 2026-11-04 UTC
 
 Initial HEAD `e6cfaeb3281244961023ae19bd4af1e636395de1`. Current source is identified

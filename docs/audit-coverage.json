@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "audit_date": "2026-12-02",
+  "audit_date": "2026-12-10",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 68604,
-      "lines": 1045,
-      "sha256": "0556d93870f13e78c51e035e56a7fe25d3332aa5eb8b62757825759d389d4506",
+      "bytes": 69611,
+      "lines": 1061,
+      "sha256": "cc03a9716c5f48c3efa63e178c83d8af2d4d70664f4f4b18d89e91486310b0a8",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 69335,
-      "lines": 1002,
-      "sha256": "841781f12ddbb687b6f0cdc21f6e139b34d98722b07620057e86476bfe77cf1e",
+      "bytes": 71973,
+      "lines": 1039,
+      "sha256": "a35cbfb62d4d91e32a5311f0083fd8aad764d4cd483dfcbf56a32f1e31f073fb",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2338,9 +2338,9 @@
     },
     {
       "path": "src/RouteKeeper.Core/GenocideTransitionModel.cs",
-      "bytes": 4949,
-      "lines": 85,
-      "sha256": "12d28a0cd7760ff250b2a3b192fee5415b17de09db32d65b6859de2fd42bffea",
+      "bytes": 7315,
+      "lines": 143,
+      "sha256": "28ec854f21025a2d7a9b738107376d88d2cb6ab54181fb7119f3938b67979d8b",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2350,7 +2350,7 @@
         "A26",
         "A27"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Core/GmlRuleEmitter.cs",
@@ -2859,9 +2859,9 @@
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 19081,
-      "lines": 242,
-      "sha256": "2049dd326efb4d1bae7d2adcd15d35d674446f1cca7fa834af46bf5d48e334f9",
+      "bytes": 29159,
+      "lines": 409,
+      "sha256": "bc51c7ae6758814d614033a1ec9a323310851c9117122b81a6d3e09229f53db8",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2870,13 +2870,13 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
-      "bytes": 322,
-      "lines": 4,
-      "sha256": "f8e8eda683f32e8bd0b8ed2b1200532a107fcf25d89a4d258303fb68a23ea19d",
+      "bytes": 464,
+      "lines": 5,
+      "sha256": "4e4220b68356b930e19a68e1a9cee944220a48463f137438b8caa36748619e37",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2884,7 +2884,8 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [
         "A09"
-      ]
+      ],
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Decisions.Tests/Program.cs",
