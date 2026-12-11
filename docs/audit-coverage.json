@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "audit_date": "2026-12-02",
+  "audit_date": "2026-12-11",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
   "tracked_baseline_count": 159,
-  "files_count": 325,
+  "files_count": 328,
   "coverage_counts": {
-    "MANUAL_FULL_TEXT": 235,
+    "MANUAL_FULL_TEXT": 238,
     "SELF_MANIFEST_FULL_SET_CHECK": 1,
     "BINARY_FULL_DECODE_AND_PROVENANCE": 1,
     "GENERATED_FULL_BYTE_COMPARISON": 50,
@@ -778,15 +778,16 @@
     },
     {
       "path": "integration/bindings.csx",
-      "bytes": 6025,
-      "lines": 80,
-      "sha256": "da9e2e5112aff38359c37be8d784551cccb84fd87f71810f2811fdbe1d1e82b1",
+      "bytes": 5881,
+      "lines": 79,
+      "sha256": "2b75edcfae92531f92d88d0e7994000f2161f622841b00225754bb2615afc407",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Entire maintained source/configuration/test/documentation read; applicable local checks reviewed.",
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
-      "findings": []
+      "findings": [],
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "integration/compare.csx",
@@ -1551,6 +1552,19 @@
         "A13"
       ],
       "reviewed_against_head": "892941c6b3b523ccbd64a3a3d7e2a6903814d86a"
+    },
+    {
+      "path": "integration/profile_validation.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 10130,
+      "lines": 194,
+      "sha256": "8194789162878519f9a38bf9f2fc48a6a90e5d9fb710415fd4ca659a419f86ba",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "integration/ui/catalog.json",
@@ -2338,9 +2352,9 @@
     },
     {
       "path": "src/RouteKeeper.Core/GenocideTransitionModel.cs",
-      "bytes": 4949,
-      "lines": 85,
-      "sha256": "12d28a0cd7760ff250b2a3b192fee5415b17de09db32d65b6859de2fd42bffea",
+      "bytes": 5280,
+      "lines": 93,
+      "sha256": "b0a4ed0b3122462a0ae50f330e99d30e2dcc6a1e66678fc3c4a2eb178a846b09",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2350,7 +2364,7 @@
         "A26",
         "A27"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Core/GmlRuleEmitter.cs",
@@ -2436,9 +2450,9 @@
     },
     {
       "path": "src/RouteKeeper.Core/Reachability.cs",
-      "bytes": 14273,
-      "lines": 201,
-      "sha256": "0952010af60a588e3aa704cddaab539f531b54088449482b8776f611c400e974",
+      "bytes": 15723,
+      "lines": 227,
+      "sha256": "799c3ee8fb6b3357146ec98cb353c559313d47e74f49d9bd2abc1054f6a3731c",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2447,7 +2461,7 @@
       "findings": [
         "A27"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Core/RouteKeeper.Core.csproj",
@@ -2484,10 +2498,10 @@
       "findings": [
         "A26"
       ],
-      "bytes": 3378,
-      "lines": 47,
-      "sha256": "155caf64cf068afd0ebc0dc4b7598c244ad3382a488d9e953968f1fa129bff10",
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "bytes": 4822,
+      "lines": 73,
+      "sha256": "14a68a06ea94d2959b81f92072ddc7bccc12083d99777c01e27c1a330d67c379",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Decisions/DecisionPolicy.cs",
@@ -2570,9 +2584,9 @@
     },
     {
       "path": "src/RouteKeeper.Saves/SaveInventory.cs",
-      "bytes": 3734,
-      "lines": 75,
-      "sha256": "7afeda4206da6ec22e93cd73eb4f8464682f3d1fd21bf3b3975a1fa50f0578b9",
+      "bytes": 9141,
+      "lines": 196,
+      "sha256": "08b919c23a725ae4b9710610fb60f54b09e45feb38f99c49cf8a4826ffc4e1ae",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2582,13 +2596,13 @@
         "A28",
         "A29"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Tool/Compatibility.cs",
-      "bytes": 6090,
-      "lines": 96,
-      "sha256": "fa6c9bd8e23a9d582273756ada317245dadbf642d00b4ede7ec6b629ed7485fa",
+      "bytes": 9768,
+      "lines": 154,
+      "sha256": "ab7d887109575ccb671dd798211c0a6e79913b42c1a31e0771ff523540d50f49",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2597,7 +2611,7 @@
       "findings": [
         "A20"
       ],
-      "reviewed_against_head": "74874b1ab239b7f2f1b41562dab8c9237d88a465"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Tool/ExecutableInspector.cs",
@@ -2631,9 +2645,9 @@
     },
     {
       "path": "src/RouteKeeper.Tool/ModBuilder.cs",
-      "bytes": 6816,
-      "lines": 97,
-      "sha256": "ca60acc231b826551fb6579c38426931565e04b91c74d2456b1ff7c6f90e543d",
+      "bytes": 6968,
+      "lines": 98,
+      "sha256": "7b494674904ce9b4b352a323f6fbee5cbf0515a8e9d34116718026a101309f9b",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2646,7 +2660,7 @@
         "A16",
         "A25"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Tool/ProcessOutput.cs",
@@ -2678,16 +2692,16 @@
     },
     {
       "path": "src/RouteKeeper.Tool/RouteKeeper.Tool.csproj",
-      "bytes": 1153,
-      "lines": 12,
-      "sha256": "6da3518cd27c5537f67aafd0982567e88b413c28176dca59c91a8ef8e2995e3c",
+      "bytes": 1247,
+      "lines": 13,
+      "sha256": "302c84f411f328b7e4a1e48e0ce14d874db6802589c2317f3674dd001c24b9b9",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Entire maintained change inspected; applicable localization, rule/golden, layout, authentic offline compilation/preservation and packaging checks; see docs/localization-validation.md.",
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [],
-      "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Tool/SafeInstaller.cs",
@@ -2858,10 +2872,23 @@
       ]
     },
     {
+      "path": "tests/RouteKeeper.Core.Tests/GoldenRouteReplay.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 6318,
+      "lines": 122,
+      "sha256": "114748bb1f8720d1e3a1542c3cc91b3096329cb96dfdd45ff953564270f83b38",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
+    },
+    {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 19081,
-      "lines": 242,
-      "sha256": "2049dd326efb4d1bae7d2adcd15d35d674446f1cca7fa834af46bf5d48e334f9",
+      "bytes": 22736,
+      "lines": 344,
+      "sha256": "8b6760313b936df81000f201ab7049cc169bd56976299302a71931e86a0825ea",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2870,13 +2897,13 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
-      "bytes": 322,
-      "lines": 4,
-      "sha256": "f8e8eda683f32e8bd0b8ed2b1200532a107fcf25d89a4d258303fb68a23ea19d",
+      "bytes": 475,
+      "lines": 7,
+      "sha256": "4ec4e7aecfe7b5d5c017e4ad1074215633061762c8fede31c4a6f6b9e2834a76",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2884,7 +2911,8 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [
         "A09"
-      ]
+      ],
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Decisions.Tests/Program.cs",
@@ -2989,9 +3017,9 @@
     },
     {
       "path": "tests/RouteKeeper.Saves.Tests/Program.cs",
-      "bytes": 3835,
-      "lines": 52,
-      "sha256": "eed52bd329c41a245c865724fce0737e72d1874e3d592b0fd0e839c44f6d57bc",
+      "bytes": 7127,
+      "lines": 117,
+      "sha256": "04539d1890182d602699c1f1a7de04c7be106c9b0ca6d6429baa942ec697e30e",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -3000,7 +3028,7 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Saves.Tests/RouteKeeper.Saves.Tests.csproj",
@@ -3018,9 +3046,9 @@
     },
     {
       "path": "tests/RouteKeeper.Tool.Tests/Program.cs",
-      "bytes": 28486,
-      "lines": 280,
-      "sha256": "63a7179c8170b2ef896fe6c43cd2a2df95d86e792a1359d06fd2000d23ac339f",
+      "bytes": 28912,
+      "lines": 283,
+      "sha256": "de262d988fbc3a8ab1acc9fa19045cc60176cfd609b536b10464b510238e799a",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -3034,13 +3062,13 @@
         "A17",
         "A20"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Tool.Tests/RouteKeeper.Tool.Tests.csproj",
-      "bytes": 373,
-      "lines": 4,
-      "sha256": "60eb766f347a7a5697384d7cc644ee9ac05b9ac2b86a521753a04b1a4ee85fa4",
+      "bytes": 565,
+      "lines": 7,
+      "sha256": "f3569637349ac96c5cfd8ba34ce84854b63f70cd831d1684e1ac8ebc9fffa558",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -3048,7 +3076,21 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [
         "A09"
-      ]
+      ],
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
+    },
+    {
+      "path": "tests/RouteKeeper.Tool.Tests/RouteProfileContract.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 4974,
+      "lines": 90,
+      "sha256": "3fddc8a6dda232d76ee59255223e262e2846645bb9402ff415a99a810e1ac063",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/golden/localization-migration.json",
@@ -3158,10 +3200,10 @@
         "A22",
         "A23"
       ],
-      "bytes": 20831,
-      "lines": 288,
-      "sha256": "3ef684e8cca052621a20b4bbb806b736e3da1c70fd0c123bdc9dcb0c069b95c9",
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "bytes": 21039,
+      "lines": 299,
+      "sha256": "138447b732b52a806df406c2a5a17e03aa3a5b837e8e3edfebf114b66bb6d4c7",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tools/native_acquisition.py",
@@ -4124,10 +4166,10 @@
       "verified_scope": "Entire maintained change inspected; pre-fix controls and focused/full offline regressions as applicable, unchanged generated GML/resource comparisons, four-RID packaging. See docs/offline-audit-2026-10-27.md for evidence and limitations.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 20457,
-      "lines": 288,
-      "sha256": "2cd098a807fb8ea8027e7fc4a92b28965c8cc4299648e83f2e18bf103b9b87a4",
-      "reviewed_against_head": "4d0a11920fd610c94e7482cc9eb4bbb5ff1854a6"
+      "bytes": 22808,
+      "lines": 328,
+      "sha256": "1f9edb89bbc7ed23707a4c6e580af0bd79b271ddde1ed5e2d2510ddbd50ce2ea",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tools/test_native_acquisition.py",

@@ -3,6 +3,7 @@
 <ItemGroup>
     <InternalsVisibleTo Include="RouteKeeper.Tool.Tests" />
     <ProjectReference Include="../RouteKeeper.Core/RouteKeeper.Core.csproj" />
+    <Compile Include="../../integration/profile_validation.cs" Link="ProfileValidation.cs" />
     <Content Include="../../integration/**/*" Exclude="../../integration/**/__pycache__/**" Link="integration/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../locales/**/*" Link="locales/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../profiles/**/*" Link="profiles/%(RecursiveDir)%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />

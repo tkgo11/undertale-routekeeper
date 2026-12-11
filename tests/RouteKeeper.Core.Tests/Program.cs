@@ -237,6 +237,108 @@ Check("Published localization and rule collections reject mutation",()=>{
     var model=GenocideTransitionModel.Witness(true);bool immutable=false;
     try{((IDictionary<int,int>)model.Flags)[205]=40;}catch(NotSupportedException){immutable=true;}Assert(immutable);
 });
+Check("Neutral reload restores the last saved run and preserves completion history", () => {
+    var run = new RunTransitionModel(soulSold: true);
+    run.ResolveBoss(false);
+    run.Advance();
+    run.Save();
+    run.KillJerry();
+    run.ResolveBoss(false);
+    run.Advance();
+    run.ResolveBoss(false);
+    run.GiveWater();
+    run.Advance();
+    run.ResolveBoss(false);
+    run.Save();
+    run.BacktrackTo(1);
+    run.KillJerry(2);
+    var before = run.Events.ToArray();
+    try
+    {
+        run.CompleteNeutralAndReload();
+        throw new Exception("Neutral completion was accepted while backtracking.");
+    }
+    catch (InvalidOperationException)
+    {
+        Assert(run.Events.SequenceEqual(before));
+    }
+    run.ReturnToFrontier();
+    Assert(run.Snapshot()["kills_snowdin"] == 3);
+
+    run.CompleteNeutralAndReload();
+
+    var reloaded = run.Snapshot();
+    Assert(reloaded["kills_snowdin"] == 1 && reloaded["kills_total"] == 1 && reloaded["experience"] == 1,
+        "Post-save Snowdin kills and EXP leaked into the reloaded run.");
+    Assert(reloaded["area"] == 3 && reloaded["mettaton_resolved"] == 1 && reloaded["save_exists"] == 1);
+    Assert(reloaded["prior_neutral_completion"] == 1 && reloaded["soul_sold"] == 1);
+    Assert(run.Events.Count(e => e.StartsWith("Jerry-defeat", StringComparison.Ordinal)) == 3,
+        "Reload must preserve the witness event history.");
+});
+Check("Normal witness snapshots track the visited region without mutating older snapshots", () => {
+    var run = new RunTransitionModel();
+    run.ResolveBoss(false);
+    run.Advance();
+    run.ResolveBoss(false);
+    run.Advance();
+    var frontier = run.Snapshot();
+    run.BacktrackTo(1);
+    Assert(run.Snapshot()["area"] == 1 && frontier["area"] == 2);
+    run.ReturnToFrontier();
+    Assert(run.Snapshot()["area"] == 2);
+});
+Check("Genocide rejects later ordinary and unique encounters after NEO", () => {
+    GenocideTransitionModel BeforeNeo()
+    {
+        var run = new GenocideTransitionModel();
+        run.Ordinary(19);
+        run.Toriel();
+        run.Unique(52, 2, 1, "Doggo");
+        run.Unique(53, 3, 2, "Dogi");
+        run.Unique(54, 4, 1, "GreaterDog");
+        run.Unique(57, 5, 1, "Snowdrake");
+        run.Ordinary(11);
+        run.Papyrus();
+        run.Unique(81, 8, 1, "Shyren");
+        run.Unique(252, 9, 1, "GladDummy");
+        run.Ordinary(16);
+        run.Undying();
+        return run;
+    }
+
+    foreach (bool quotaMet in new[] { false, true })
+    {
+        var run = BeforeNeo();
+        if (quotaMet) run.Ordinary(40);
+        run.Neo();
+        run.Settle();
+        var flags = run.Flags.ToArray();
+        var events = run.Events.ToArray();
+        try
+        {
+            if (quotaMet) run.Unique(402, 12, 2, "RoyalGuards");
+            else run.Ordinary(1);
+            throw new Exception("An encounter after NEO was accepted.");
+        }
+        catch (InvalidOperationException)
+        {
+            Assert(run.Flags.SequenceEqual(flags) && run.Events.SequenceEqual(events),
+                "Rejected encounter changed the flags or event order.");
+        }
+    }
+});
+Check("Genocide settlement without a pending kill leaves flags and event order unchanged", () => {
+    var run = new GenocideTransitionModel();
+    run.Settle();
+    Assert(run.Flags.Count == 0 && run.Events.Count == 0);
+    run.Ordinary(1);
+    var flags = run.Flags.ToArray();
+    var events = run.Events.ToArray();
+    run.Settle();
+    run.Settle();
+    Assert(run.Flags.SequenceEqual(flags) && run.Events.SequenceEqual(events));
+});
+Check("Profile-backed Genocide replay matches the golden state trace", GoldenRouteReplay.Verify);
 Console.WriteLine($"{count - failures.Count}/{count} PASS; authentic runtime: NOT_RUN");
 foreach (var failure in failures) Console.Error.WriteLine(failure);
 Environment.ExitCode = failures.Count == 0 ? 0 : 1;
