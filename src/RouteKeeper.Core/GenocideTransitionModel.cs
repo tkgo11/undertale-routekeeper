@@ -34,9 +34,16 @@ public sealed class GenocideTransitionModel
         return stage;
     }
     void Kill(int count,string name){kills+=count;pending+=count;events.Add(name+":kills+"+count);}
-    public void Settle(){flags[202+area]=Get(202+area)+pending;events.Add("overworld-return:region="+area+":delta="+pending);pending=0;}
+    public void Settle()
+    {
+        if (pending == 0) return;
+        flags[202 + area] = Get(202 + area) + pending;
+        events.Add("overworld-return:region=" + area + ":delta=" + pending);
+        pending = 0;
+    }
     public void Ordinary(int count)
     {
+        if (Get(425) != 0) throw new InvalidOperationException("Ordinary encounters are unavailable after NEO resolves.");
         if(count<1||pending!=0||(long)Get(202+area)+count>new[]{20,16,18,40}[area])throw new InvalidOperationException("No remaining modeled population.");
         for(int i=0;i<count;i++){Kill(1,"ordinary-encounter:region="+area);Settle();}
     }
@@ -47,6 +54,7 @@ public sealed class GenocideTransitionModel
     }
     public void Unique(int flag,int expectedStage,int count,string name)
     {
+        if (Get(425) != 0) throw new InvalidOperationException("Unique encounters are unavailable after NEO resolves.");
         bool supported=(flag,expectedStage,count,area) is (52,2,1,1) or (53,3,2,1) or (54,4,1,1) or (57,5,1,1) or (81,8,1,2) or (252,9,1,2) or (402,12,2,3) or (397,13,1,3);
         if(!supported)throw new InvalidOperationException("Unverified unique event.");
         if(pending!=0||Stage!=expectedStage)throw new InvalidOperationException("Required event order violated: "+name);

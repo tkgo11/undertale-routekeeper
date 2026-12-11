@@ -52,6 +52,38 @@ class LocalizationTests(unittest.TestCase):
     def test_enabled_complete_locales(self):
         self.assertEqual([x['locale'] for x in loc.validate(self.root)],['en','ko'])
 
+    def test_checked_in_locale_key_parity(self):
+        directory = ROOT / 'locales'
+        sources = {path.relative_to(directory).as_posix(): loc.mapping(path)
+                   for path in sorted(directory.rglob('*.json'))}
+        registered = loc.registry(ROOT)['languages']
+        catalogs = {f"{entry['tag']}.json" for entry in registered}
+        templates = {f"templates/{entry['tag']}.context.json" for entry in registered}
+        metadata = {'languages.json', 'fonts.json'}
+        self.assertLessEqual(catalogs | metadata | {'context.json'}, set(sources))
+        self.assertLessEqual(set(sources), catalogs | metadata | {'context.json'} | templates)
+        self.assertLessEqual({entry['font'] for entry in registered}, set(sources['fonts.json']))
+
+        canonical = set(sources['en.json'])
+        self.assertTrue(canonical)
+        for name, data in sources.items():
+            if name not in metadata:
+                with self.subTest(file=name):
+                    self.assertSetEqual(set(data), canonical)
+
+    def test_incomplete_enabled_catalog_cannot_fall_back_during_generation_or_lookup(self):
+        path = self.root / 'locales/ko.json'
+        original = loc.load(path)
+        for change in [lambda data: data.pop('ui.title'), lambda data: data.update({'ui.title': ' '})]:
+            modified = dict(original)
+            change(modified)
+            loc.write(path, modified)
+            with self.subTest(value=modified.get('ui.title')):
+                with self.assertRaisesRegex(ValueError, r'ko.*ui\.title'):
+                    loc.generated(self.root)
+                with self.assertRaisesRegex(ValueError, r'ko.*ui\.title'):
+                    loc.text('ui.title', 'ko', self.root)
+
     def test_migration_preserves_every_extracted_pair(self):
         # Immutable pre-refactor own-mod wording, not generated from current catalog.
         for row in loc.load(ROOT/'tests/golden/localization-migration.json'):
@@ -262,6 +294,14 @@ class LocalizationTests(unittest.TestCase):
         self.assertIn('English demo',(self.root/'integration/gml/locale_name.gml').read_text(encoding='utf-8'))
         self.assertTrue((self.root/'integration/gml/text_2.gml').is_file())
         self.assertEqual(rules,{str(p.relative_to(self.root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (self.root/'src').rglob('*.cs') if 'obj' not in p.parts and 'bin' not in p.parts})
+        self.change('locales/en-x-demo.json', lambda data: data.pop('ui.title'))
+        run('dotnet','build','tests/RouteKeeper.Core.Tests','-c','Release')
+        incomplete = subprocess.run(
+            ['dotnet','run','--project','tests/RouteKeeper.Core.Tests','-c','Release','--no-build','--','--verify-locales'],
+            cwd=self.root, capture_output=True, text=True, encoding='utf-8', timeout=240)
+        self.assertNotEqual(incomplete.returncode, 0, incomplete.stdout)
+        self.assertRegex(incomplete.stderr, r'en-x-demo.*missing.*ui\.title')
+        loc.write(self.root/'locales/en-x-demo.json', demo)
         original=os.environ.get('ROUTEKEEPER_LOCALE_AUTHENTIC');cli=os.environ.get('ROUTEKEEPER_LOCALE_CLI')
         if original and cli:
             original=str(Path(original).resolve(strict=True));cli=str(Path(cli).resolve(strict=True))

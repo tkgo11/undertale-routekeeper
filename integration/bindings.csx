@@ -1,3 +1,4 @@
+#load "profile_validation.cs"
 // Read-only verification of exact-build adapter evidence and source contract.
 using System;
 using System.IO;
@@ -11,13 +12,11 @@ public static class RoutekeeperBindings
 {
     public static void Validate(UndertaleModLib.UndertaleData data, string folder, string inputPath)
     {
-        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder,"..","profiles","bindings.json")));
+        string inputHash;
+        using (var input = File.OpenRead(inputPath)) inputHash = Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant();
+        var manifestPath = Path.GetFullPath(Path.Combine(folder,"..","profiles","bindings.json"));
+        using var manifest = RouteBindingProfile.Read(manifestPath, inputHash, data.GeneralInfo.BytecodeVersion);
         var root = manifest.RootElement;
-        using (var input = File.OpenRead(inputPath)) {
-            if (Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant() != root.GetProperty("ExpectedInputSha256").GetString())
-                throw new InvalidOperationException("Unverified binding input.");
-        }
-        if (data.GeneralInfo.BytecodeVersion != root.GetProperty("BytecodeVersion").GetInt32()) throw new Exception("Bytecode mismatch.");
         foreach (var room in root.GetProperty("RequiredRooms").EnumerateArray()) {
             int index = room.GetProperty("Index").GetInt32();
             if (index < 0 || index >= data.Rooms.Count || data.Rooms[index].Name.Content != room.GetProperty("Resource").GetString())

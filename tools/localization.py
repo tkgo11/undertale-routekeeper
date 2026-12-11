@@ -20,7 +20,7 @@ def load(path):
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            if key in result: raise ValueError('Duplicate JSON key: ' + key)
+            if key in result: raise ValueError(f'{path}: Duplicate JSON key {key}')
             result[key] = value
         return result
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
@@ -70,12 +70,25 @@ def registry(root=ROOT):
 def enabled(root=ROOT): return [x for x in registry(root)['languages'] if x['enabled']]
 
 
+def catalog(root, locale, base):
+    tag = locale['tag']
+    dictionary = base if tag == 'en' else mapping(root/f'locales/{tag}.json')
+    missing = sorted(base.keys() - dictionary.keys())
+    obsolete = sorted(dictionary.keys() - base.keys())
+    empty = sorted(key for key, value in dictionary.items() if not isinstance(value, str) or not value.strip())
+    if obsolete or empty or (missing and (locale['enabled'] or locale['fallbackPolicy'] != 'fallback-en')):
+        raise ValueError(f'locales/{tag}.json: missing={missing}; obsolete={obsolete}; empty={empty}')
+    return dictionary, missing
+
+
 def text(key, language=0, root=ROOT):
     languages = enabled(root)
-    tag = language if isinstance(language,str) else languages[language]['tag'] if 0<=language<len(languages) else 'en'
-    base = load(root/'locales/en.json')
-    dictionary = load(root/f'locales/{tag}.json') if any(x['tag']==tag for x in languages) else base
-    return dictionary.get(key) or base[key]
+    if isinstance(language, str):
+        locale = next((entry for entry in languages if entry['tag'] == language), languages[0])
+    else:
+        locale = languages[language] if 0 <= language < len(languages) else languages[0]
+    dictionary, _ = catalog(root, locale, mapping(root/'locales/en.json'))
+    return dictionary[key]
 
 
 def unicode_check(value, where):
@@ -149,9 +162,7 @@ def validate(root=ROOT, tag=None):
     font=font_module(root)
     results=[]
     for locale in selected:
-        dictionary=mapping(root/f"locales/{locale['tag']}.json")
-        missing=sorted(set(base)-set(dictionary));obsolete=sorted(set(dictionary)-set(base));empty=sorted(k for k,v in dictionary.items() if not isinstance(v,str) or not v.strip())
-        if obsolete or empty or (missing and (locale['enabled'] or locale['fallbackPolicy']!='fallback-en')):raise ValueError(f"{locale['tag']}: missing={missing}; obsolete={obsolete}; empty={empty}")
+        dictionary,missing=catalog(root,locale,base)
         if locale['font'] not in fonts:raise ValueError('Unregistered font '+locale['font'])
         glyphs=font.glyph_source(locale['font']) if locale['font']!='native-en' else None
         for key in base:
@@ -207,14 +218,14 @@ def gml_string(value):
 
 
 def generated(root=ROOT):
-    languages=enabled(root);base=load(root/'locales/en.json');files={}
+    languages=enabled(root);base=mapping(root/'locales/en.json');files={}
     # Short dispatch script; each locale has its own bounded code resource.
     dispatch='// Generated from locales; unknown locale/key falls back to English.\n'
     for i,locale in enumerate(languages):
         dispatch+=f'if (argument1 == {i}) return scr_routekeeper_text_{i}(argument0);\n'
-        dictionary=mapping(root/f"locales/{locale['tag']}.json")
+        dictionary,_=catalog(root,locale,base)
         body='// Generated translation dictionary; no gameplay rules.\n'
-        for key in sorted(base):body+=f'if (argument0 == {json.dumps(key)}) return {gml_string(dictionary.get(key) or base[key])};\n'
+        for key in sorted(base):body+=f'if (argument0 == {json.dumps(key)}) return {gml_string(dictionary[key])};\n'
         body+=('return "";\n' if i==0 else 'return scr_routekeeper_text_0(argument0);\n')
         files[f'text_{i}.gml']=body
     files['text.gml']=dispatch+'return scr_routekeeper_text_0(argument0);\n'

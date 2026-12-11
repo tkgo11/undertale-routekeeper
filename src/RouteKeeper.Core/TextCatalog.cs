@@ -24,9 +24,35 @@ public static class TextCatalog
     }
     private static IReadOnlyDictionary<string,IReadOnlyDictionary<string,string>> LoadDictionaries()
     {
-        var result=new Dictionary<string,IReadOnlyDictionary<string,string>>(StringComparer.Ordinal);
-        foreach(var locale in Languages){using var doc=Read(locale.Tag);result[locale.Tag]=doc.RootElement.EnumerateObject().ToDictionary(x=>x.Name,x=>x.Value.GetString()!,StringComparer.Ordinal);}
+        var english = LoadDictionary("en");
+        var result = new Dictionary<string, IReadOnlyDictionary<string, string>>(StringComparer.Ordinal) { ["en"] = english };
+        foreach (var locale in Languages.Where(locale => locale.Tag != "en"))
+        {
+            var dictionary = LoadDictionary(locale.Tag);
+            var missing = english.Keys.Except(dictionary.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+            var obsolete = dictionary.Keys.Except(english.Keys, StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
+            if (missing.Length > 0 || obsolete.Length > 0)
+                throw new InvalidDataException($"Locale {locale.Tag}.json has missing keys [{string.Join(", ", missing)}] and obsolete keys [{string.Join(", ", obsolete)}].");
+            result.Add(locale.Tag, dictionary);
+        }
         return result;
+    }
+    private static IReadOnlyDictionary<string, string> LoadDictionary(string tag)
+    {
+        using var document = Read(tag);
+        if (document.RootElement.ValueKind != JsonValueKind.Object)
+            throw new InvalidDataException($"Locale {tag}.json must contain a JSON object.");
+
+        var dictionary = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var entry in document.RootElement.EnumerateObject())
+        {
+            var text = entry.Value.ValueKind == JsonValueKind.String ? entry.Value.GetString() : null;
+            if (string.IsNullOrWhiteSpace(text))
+                throw new InvalidDataException($"Locale {tag}.json must provide a non-empty translation for '{entry.Name}'.");
+            if (!dictionary.TryAdd(entry.Name, text))
+                throw new InvalidDataException($"Locale {tag}.json has a duplicate key '{entry.Name}'.");
+        }
+        return dictionary;
     }
     public static IEnumerable<string> Keys=>Dictionaries["en"].Keys;
     public static int Index(string? tag)=>Languages.Select((l,i)=>(l,i)).FirstOrDefault(x=>x.l.Tag==tag).i;
@@ -36,7 +62,7 @@ public static class TextCatalog
     public static string Get(string id,string? tag)
     {
         if(!Dictionaries["en"].TryGetValue(id,out var english))throw new KeyNotFoundException("Unknown text ID "+id);
-        return tag is not null&&Dictionaries.TryGetValue(tag,out var dictionary)&&dictionary.TryGetValue(id,out var value)&&!string.IsNullOrEmpty(value)?value:english;
+        return tag is not null && Dictionaries.TryGetValue(tag, out var dictionary) ? dictionary[id] : english;
     }
     public static string Format(string id,Language language,IReadOnlyDictionary<string,string> values)
     {

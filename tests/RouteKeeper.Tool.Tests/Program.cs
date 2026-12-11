@@ -41,6 +41,8 @@ try
     void Check(string name, Action action) { action(); passed++; Console.WriteLine("PASS " + name); }
     void Assert(bool ok) { if (!ok) throw new Exception("Assertion failed"); }
     void Reject(Action action) { try { action(); } catch (Exception ex) when (ex is InvalidOperationException or InvalidDataException or IOException) { return; } throw new Exception("Expected rejection"); }
+    Check("Compatibility profiles reject malformed entries with field diagnostics", () => RouteProfileContract.Registry(root, profile));
+    Check("Route binding profiles reject incomplete or invalid evidence before compilation", () => RouteProfileContract.Bindings(root, profile, original));
     Check("Child output is fully drained with a bounded prefix at adjacent boundaries",()=>{
         foreach(int size in new[]{0,1,4095,4096,8191,8192,8193,65537}){
             using var reader=new StringReader(new string('x',size));
@@ -220,6 +222,7 @@ try
         string input=Path.Combine(root,"receipt-original.win"),fixture=Path.Combine(root,"receipt-fixture.win"),output=Path.Combine(root,"receipt-output.win");
         File.WriteAllBytes(input,Data(0));File.WriteAllBytes(fixture,Data(1));
         File.WriteAllText(Path.Combine(assets,"profiles","registry.json"),JsonSerializer.Serialize(new[]{profile with {PatchedSha256=new string('0',64)}}));
+        File.WriteAllText(Path.Combine(assets,"profiles","bindings.json"),RouteProfileContract.BindingsFor(profile).ToJsonString());
         string compiler=Path.Combine(AppContext.BaseDirectory,"RouteKeeper.Tool.Tests"+(OperatingSystem.IsWindows()?".exe":""));
         string? previousFixture=Environment.GetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_COMPILER");
         try {

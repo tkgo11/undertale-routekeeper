@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace RouteKeeper.Tool;
 
@@ -81,8 +82,65 @@ public static class BuildInspector
 
 public static class CompatibilityRegistry
 {
-    public static CompatibilityProfile[] Load(string path) => JsonSerializer.Deserialize<CompatibilityProfile[]>(File.ReadAllText(path), JsonOptions) ?? throw new InvalidDataException("Missing profiles.");
     public static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true, PropertyNameCaseInsensitive = true };
+
+    public static CompatibilityProfile[] Load(string path)
+    {
+        using var document = ProfileFields.Read(path);
+        if (document.RootElement.ValueKind != JsonValueKind.Array) throw ProfileFields.Error(path, "$", "expected an array of compatibility profiles");
+        var profiles = new List<CompatibilityProfile>();
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var value in document.RootElement.EnumerateArray())
+        {
+            var row = new ProfileFields(path, $"$[{profiles.Count}]", value, StringComparer.OrdinalIgnoreCase,
+                "Id", "Status", "Platform", "Architecture", "OriginalSize", "OriginalSha256", "OriginalMd5", "BytecodeVersion", "StructuralSha256",
+                "PatchedSha256", "SteamBuildId", "SteamDepotId", "GameDataRelativePath", "ExecutableRelativePath", "ExecutableSha256", "SteamDepotManifestId");
+            var profile = ReadProfile(row);
+            if (!ids.Add(profile.Id)) throw row.Error("Id", $"duplicate profile id '{profile.Id}'");
+            profiles.Add(profile);
+        }
+        return profiles.ToArray();
+    }
+
+    private static CompatibilityProfile ReadProfile(ProfileFields row)
+    {
+        const string sha = @"\A[0-9a-fA-F]{64}\z";
+        const string shaDescription = "expected 64 hexadecimal digits";
+        string? Optional(string name, string pattern, string description)
+        {
+            string? value = row.OptionalString(name);
+            if (value is not null && !Regex.IsMatch(value, pattern, RegexOptions.CultureInvariant)) throw row.Error(name, description);
+            return value;
+        }
+        string? RelativePath(string name)
+        {
+            string? value = row.OptionalString(name);
+            if (value is not null && (value.Contains(':') || value.Any(char.IsControl) || value.Split('/', '\\').Any(part => part is "" or "." or "..")))
+                throw row.Error(name, "expected a relative path with no empty, current or parent directory segments");
+            return value;
+        }
+        string? SteamId(string name) => Optional(name, @"\A[1-9][0-9]*\z", "expected a positive decimal Steam identifier");
+
+        string id = row.String("Id");
+        string status = row.String("Status");
+        if (status is not ("InspectedOnly" or "VerifiedPatch")) throw row.Error("Status", "expected InspectedOnly or VerifiedPatch");
+        string platform = row.String("Platform");
+        string architecture = row.String("Architecture");
+        string? patched = Optional("PatchedSha256", sha, shaDescription);
+        if (status == "VerifiedPatch" && patched is null) throw row.Error("PatchedSha256", "required for VerifiedPatch");
+        string? executablePath = RelativePath("ExecutableRelativePath");
+        string? executableHash = Optional("ExecutableSha256", sha, shaDescription);
+        bool verifiedNative = status == "VerifiedPatch" && platform is "Windows" or "macOS" or "Linux";
+        if (executableHash is null && (executablePath is not null || verifiedNative)) throw row.Error("ExecutableSha256", "required for an exact runner identity");
+        if (executablePath is null && executableHash is not null) throw row.Error("ExecutableRelativePath", "required when ExecutableSha256 is specified");
+
+        return new(id, status, platform, architecture, row.Integer("OriginalSize", 18, long.MaxValue),
+            row.Pattern("OriginalSha256", sha, shaDescription), row.Pattern("OriginalMd5", @"\A[0-9a-fA-F]{32}\z", "expected 32 hexadecimal digits"),
+            (byte)row.Integer("BytecodeVersion", 1, byte.MaxValue), row.Pattern("StructuralSha256", sha, shaDescription),
+            patched, SteamId("SteamBuildId"), SteamId("SteamDepotId"), RelativePath("GameDataRelativePath"),
+            executablePath, executableHash, SteamId("SteamDepotManifestId"));
+    }
+
     public static CompatibilityProfile RequireVerified(BuildIdentity identity, IEnumerable<CompatibilityProfile> profiles, string platform, string architecture)
     {
         var matches = profiles.Where(p => p.Status == "VerifiedPatch" && p.Platform == platform && p.Architecture == architecture &&

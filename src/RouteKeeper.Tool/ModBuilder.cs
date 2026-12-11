@@ -23,6 +23,7 @@ public static class ModBuilder
             CompatibilityRegistry.Equal(p.OriginalSha256, original.Sha256) && CompatibilityRegistry.Equal(p.OriginalMd5, original.Md5) &&
             p.BytecodeVersion == original.BytecodeVersion && CompatibilityRegistry.Equal(p.StructuralSha256, BuildInspector.StructuralHash(original))).ToArray();
         if (matching.Length != 1) throw new InvalidOperationException("Unknown or ambiguous build; candidate generation refused.");
+        using var bindings = RouteBindingProfile.Read(Path.Combine(assetRoot, "profiles", "bindings.json"), original.Sha256, original.BytecodeVersion);
         string patch = Path.Combine(assetRoot, "integration", "patch.csx");
         string verification = Path.Combine(assetRoot, "integration", "verify.csx");
         if (!File.Exists(patch) || !File.Exists(verification)) throw new IOException("Packaged patch scripts are missing.");
