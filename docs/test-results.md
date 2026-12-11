@@ -1,5 +1,7 @@
 # Verification evidence
 
+Watchdog scripted-sample tests: PASS 20 consecutive Linux runs and one CPU-load run (3 tests each). Native Windows tests: NOT_RUN on Linux (21 skipped per run). PowerShell watchdog counterpart: NOT_RUN; PowerShell unavailable.
+
 ## Human-guided beta implementation — 2026-11-04 UTC
 
 Initial HEAD `e6cfaeb3281244961023ae19bd4af1e636395de1`. Current source is identified
