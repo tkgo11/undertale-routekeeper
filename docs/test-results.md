@@ -1,6 +1,6 @@
 # Verification evidence
 
-Watchdog scripted-sample tests: PASS 20 consecutive Linux runs and one CPU-load run (3 tests each). Native Windows tests: NOT_RUN on Linux (21 skipped per run). PowerShell watchdog counterpart: NOT_RUN; PowerShell unavailable.
+Watchdog scripted-sample tests: PASS 20 consecutive Linux runs and one CPU-load run (3 tests each). Hardlink path test: PASS 20 consecutive Linux runs and one CPU-load run. Remaining native Windows tests: NOT_RUN on Linux (20 skipped per run). PowerShell watchdog counterpart: NOT_RUN; PowerShell unavailable.
 
 ## Human-guided beta implementation — 2026-11-04 UTC
 

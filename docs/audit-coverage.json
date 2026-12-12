@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "audit_date": "2026-12-11",
+  "audit_date": "2026-12-12",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 68803,
+      "bytes": 68871,
       "lines": 1047,
-      "sha256": "01ddcd98173b772e17134d220df9425019454d34ac8b36c19bf002a1985757a1",
+      "sha256": "1e5c20bd778b156898ede9d06f3e869e402e4ec9d63c7399909ed3b658b70c45",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
+      "reviewed_against_head": "b11e8f77fda624ba8e63f9f45cb93ee614f27375"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 69563,
+      "bytes": 69646,
       "lines": 1004,
-      "sha256": "92380020ac393e1b533ea4cf51de666045ccb2245a101aa735cf7538bfab8132",
+      "sha256": "6d81bda7bfbae198cdfda0abff6f52c85d60b4107032d79eabd714cd2bba9658",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
+      "reviewed_against_head": "b11e8f77fda624ba8e63f9f45cb93ee614f27375"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -3843,10 +3843,10 @@
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "bytes": 18999,
-      "lines": 430,
-      "sha256": "a9cf4f481e5db833b56a97097f93ffd0383ea8345cdaa65bbe3b281d4b1673cd",
-      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
+      "bytes": 19150,
+      "lines": 434,
+      "sha256": "d0a6413aef4084aeac97bbb120349c46d888d103e921185c84b5eb7ac1067236",
+      "reviewed_against_head": "b11e8f77fda624ba8e63f9f45cb93ee614f27375"
     },
     {
       "path": "tools/runtime/test-windows.ps1",

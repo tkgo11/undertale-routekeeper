@@ -118,6 +118,18 @@ class WatchdogSampleTests(unittest.TestCase):
         self.assertFalse(runtime.stopped)
 
 
+class WatchdogPathTests(unittest.TestCase):
+    def test_hardlinked_control_file_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'source.json'
+            source.write_text('{}', encoding='utf-8', newline='\n')
+            destination = root / 'linked.json'
+            os.link(source, destination)
+            with self.assertRaisesRegex(ValueError, 'Hardlinked'):
+                watchdog.safe_path(destination)
+
+
 @unittest.skipUnless(os.name == 'nt', 'Actual Windows process API test')
 class WatchdogTests(unittest.TestCase):
     def setUp(self):
@@ -259,14 +271,6 @@ class WatchdogTests(unittest.TestCase):
         self.start()
         (self.root / 'disarm.request').write_text('{}', encoding='utf-8', newline='\n')
         self.stopped('premature-disarm')
-
-    def test_hardlinked_control_file_refused(self):
-        source = self.root / 'source.json'
-        source.write_text('{}', encoding='utf-8', newline='\n')
-        destination = self.root / 'linked.json'
-        os.link(source, destination)
-        with self.assertRaisesRegex(ValueError, 'Hardlinked'):
-            watchdog.safe_path(destination)
 
     def test_unchanged_sequence_cannot_extend_deadline(self):
         self.start()
