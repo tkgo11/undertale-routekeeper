@@ -783,9 +783,7 @@
   },
   "guidance.resolve_character_s_encounter_with_the_selected_outcome": {
     "context": "guidance",
-    "optionalPlaceholders": [
-      "character"
-    ],
+    "optionalPlaceholders": [],
     "placeholders": [
       "character"
     ],
