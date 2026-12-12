@@ -1000,3 +1000,8 @@ Documentation-only changes: relative file targets and audit hashes checked
 against the candidate tree; SVG is original artwork, not runtime evidence.
 GitHub rendered appearance and new CI execution remain NOT_RUN at editing time.
 No change to gameplay, compatibility or private-input verification status.
+
+Localization parity regression: synthetic in-memory cases exercise duplicate JSON,
+missing keys in both directions, mismatched and unsupplied placeholders, and
+untranslated copies. The enabled English/Korean catalogs are checked in the same
+CI suite. Authentic compilation and gameplay for the revised text are NOT_RUN.

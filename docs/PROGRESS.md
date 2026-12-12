@@ -1043,3 +1043,8 @@ FAQ; added a Korean landing page, original SVG branding, contribution guidance
 and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
 profile, release workflow or safety policy was changed. Reference layouts:
 UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.
+
+Localization parity: English and Korean now have an automated strict JSON, key,
+placeholder and untranslated-copy regression in the existing Python CI suite.
+The Korean detailed encounter guidance retains its supplied character. Generated
+native text is rebuilt; gameplay and authentic candidate validation remain NOT_RUN.

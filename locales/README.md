@@ -44,8 +44,12 @@ translator context, spoiler guidance and named placeholders in `context.json`.
 Minimal/detailed objectives have separate IDs selected by existing gameplay code;
 translations cannot change severity, requirements, quantities or enforcement.
 `{remaining}`, `{index}`, `{met}`, `{total}`, `{button}` and `{character}` are
-named substitutions; preserve required names. Context may explicitly allow an
-omission (the existing Korean generic encounter message omits `{character}`).
+named substitutions; preserve required names. English and Korean must use the
+same placeholder set. The parity test permits identical text only for the product
+name (`ui.title`), progress formats (`ui.progress`, `ui.progress_compact`),
+and controller labels (`input.joystick_button`, `input.pad_select`,
+`input.pad_start`, `input.pad_l1`, `input.pad_l2`, `input.pad_l3`,
+`input.pad_r1`, `input.pad_r2`, `input.pad_r3`).
 Literal double quotes are allowed: generation uses `chr(34)` concatenation because
 GML1 does not accept JSON-style backslash quote escapes.
 Plural grammar must work for all quantities; executable expressions/plural rules

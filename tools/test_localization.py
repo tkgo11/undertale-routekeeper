@@ -18,6 +18,42 @@ import localization as loc
 ROOT=loc.ROOT
 
 
+class ParityTests(unittest.TestCase):
+    def check(self, en, ko, supplied=None):
+        loc.check_en_ko_parity(en, ko, supplied or {})
+
+    def test_real_catalogs(self):
+        context = loc.load(ROOT/'locales/context.json')
+        supplied = {key: item['placeholders'] for key, item in context.items()}
+        self.check((ROOT/'locales/en.json').read_text(encoding='utf-8'),
+                   (ROOT/'locales/ko.json').read_text(encoding='utf-8'), supplied)
+
+    def test_duplicate_and_invalid_json(self):
+        for source in ['{"a":"one","a":"two"}', '{"a":NaN}']:
+            with self.subTest(source=source), self.assertRaises(ValueError):
+                self.check(source, '{}')
+
+    def test_missing_keys_both_directions(self):
+        with self.assertRaises(ValueError) as caught:
+            self.check('{"only_en":"hello"}', '{"only_ko":"안녕"}')
+        self.assertIn('Missing ko key: only_en', str(caught.exception))
+        self.assertIn('Missing en key: only_ko', str(caught.exception))
+
+    def test_placeholder_mismatch_and_unsupplied(self):
+        with self.assertRaises(ValueError) as caught:
+            self.check('{"a":"Hello {name}"}', '{"a":"안녕 {other}"}', {'a': ['name']})
+        self.assertIn('Placeholder mismatch a', str(caught.exception))
+        self.assertIn('ko:a has unsupplied placeholders: other', str(caught.exception))
+        with self.assertRaisesRegex(ValueError, 'unsupplied placeholders'):
+            self.check('{"a":"Hello {other}"}', '{"a":"안녕 {other}"}', {'a': ['name']})
+
+    def test_untranslated_and_exceptions(self):
+        with self.assertRaisesRegex(ValueError, 'Untranslated ko copy: a'):
+            self.check('{"a":"Hello world"}', '{"a":" Hello   world "}')
+        self.check('{"ui.title":"ROUTEKEEPER"}', '{"ui.title":"ROUTEKEEPER"}')
+
+
+
 class LocalizationTests(unittest.TestCase):
     def setUp(self):
         self.temporary=tempfile.TemporaryDirectory();self.addCleanup(self.temporary.cleanup)
@@ -55,7 +91,11 @@ class LocalizationTests(unittest.TestCase):
     def test_migration_preserves_every_extracted_pair(self):
         # Immutable pre-refactor own-mod wording, not generated from current catalog.
         for row in loc.load(ROOT/'tests/golden/localization-migration.json'):
-            for tag in ['en','ko']:self.assertEqual(loc.text(row['id'],tag),row[tag],row['id'])
+            for tag in ['en','ko']:
+                # The Korean generic encounter now preserves the supplied character.
+                if tag == 'ko' and row['id'] == 'guidance.resolve_character_s_encounter_with_the_selected_outcome':
+                    self.assertEqual(loc.text(row['id'],tag), '{character}의 조우에서 선택한 결과를 지켜 주세요.')
+                else: self.assertEqual(loc.text(row['id'],tag),row[tag],row['id'])
         self.assertEqual(loc.text('guidance.defeat_remaining_more_enemies_before_moving_on','en'),'Defeat {remaining} more enemies before moving on.')
 
     def test_duplicate_json_rejected(self):

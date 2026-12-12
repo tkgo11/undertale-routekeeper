@@ -123,7 +123,7 @@ if (argument0 == "guidance.no_healing_items") return "회복 아이템 없이";
 if (argument0 == "guidance.observe_the_remaining_encounters_before_selecting_an_outcome") return "남은 조우 상태를 확인하세요.";
 if (argument0 == "guidance.preserve_the_selected_encounter_outcomes") return "선택한 조우 결과를 지켜 주세요.";
 if (argument0 == "guidance.reach_the_chosen_exile_outcome") return "선택한 추방 결말의 조건을 채우세요.";
-if (argument0 == "guidance.resolve_character_s_encounter_with_the_selected_outcome") return "선택한 조우 결과를 지켜 주세요.";
+if (argument0 == "guidance.resolve_character_s_encounter_with_the_selected_outcome") return "{character}의 조우에서 선택한 결과를 지켜 주세요.";
 if (argument0 == "guidance.retrieve_the_snowy_keepsake_from_a_storage_box") return "보관함에서 눈으로 된 기념품을 꺼내세요.";
 if (argument0 == "guidance.return_to_the_barrier_and_complete_the_asriel_encounter") return "결계로 돌아가 리셋하지 않고 아스리엘 조우를 완료하세요.";
 if (argument0 == "guidance.return_to_the_barrier_and_help_your_friends") return "결계로 돌아가 친구들을 도와주세요.";
