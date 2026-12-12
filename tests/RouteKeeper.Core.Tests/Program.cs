@@ -53,6 +53,35 @@ void Assert(bool condition, string message = "Assertion failed") { if (!conditio
 GameState Candidate() => new(RouteCatalog.Get(RouteId.TruePacifist).Requirements.ToDictionary(r => r.Fact, r => (int?)r.Expected).Concat(new Dictionary<string, int?> { ["papyrus_hangout_available"] = 1, ["undyne_hangout_available"] = 1, ["alphys_date_available"] = 1, ["true_lab_available"] = 1, ["mettaton_defeated"] = 1 }).ToDictionary(x => x.Key, x => x.Value));
 GameState With(GameState state, string key, int? value) => new(new Dictionary<string, int?>(state.Facts) { [key] = value });
 
+Check("Runtime locale fallback and deterministic validation",()=>{
+    var files=new Dictionary<string,string> {
+        ["en"]="{\"z\":\"Hello {name}\",\"a\":\"English text\",\"b\":\"Another English text\"}",
+        ["context"]="{}", ["ko"]="{\"z\":\"Hi {name}\",\"b\":\"\"}", ["fr"]="{\"a\":\"Bonjour\"}"
+    };
+    LocaleDictionaries Load(params string[] tags)=>new(tags, name=>files[name]);
+    var catalog=Load("ko","fr","en");
+    Assert(catalog.Keys.SequenceEqual(new[]{"a","b","z"}));
+    Assert(catalog.Get("a","ko")=="English text" && catalog.Get("a","ko")==catalog.Get("a","ko"));
+    Assert(catalog.Get("b","ko")=="Another English text" && catalog.Get("z","ko")=="Hi {name}");
+    Assert(catalog.Get("a","unknown")=="English text" && catalog.Get("a",null)=="English text");
+    Assert(catalog.Get("a","fr")=="Bonjour" && catalog.Get("z","fr")=="Hello {name}");
+    files["ko"]="{\"z\":\"Hi\"}";
+    try { Load("ko"); throw new Exception("Missing placeholder accepted"); }
+    catch(InvalidDataException e) { Assert(e.Message=="ko.json: key 'z': placeholder mismatch",e.Message); }
+    files["ko"]="{\"z\":42}";
+    try { Load("ko"); throw new Exception("Malformed value accepted"); }
+    catch(InvalidDataException e) { Assert(e.Message=="ko.json: key 'z': expected string",e.Message); }
+    files["ko"]="{\"z\":42,\"a\":false}";
+    files["fr"]="{\"z\":42}";
+    foreach(var tags in new[]{new[]{"ko","fr"},new[]{"fr","ko"}})
+        try { Load(tags); throw new Exception("Malformed locales accepted"); }
+        catch(InvalidDataException e) { Assert(e.Message=="fr.json: key 'z': expected string",e.Message); }
+    files["fr"]="{";
+    try { Load("fr"); throw new Exception("Invalid JSON accepted"); }
+    catch(InvalidDataException e) { Assert(e.Message=="fr.json: key '<root>': invalid JSON",e.Message); }
+    Assert(TextCatalog.Get("ui.title","unknown")==TextCatalog.Get("ui.title","en"));
+});
+
 Check("Unknown initialization covers optional observations and all domain facts",()=>{
     var source=GmlRuleEmitter.EmitNativeFiles()["fact_init.gml"];
     foreach(var fact in FactDomains.KnownFacts.Concat(NeutralCatalog.Facts).Concat(NeutralGoals.Facts).Distinct())

@@ -1,5 +1,14 @@
 # Progress and resumption
 
+## Runtime locale fallback — 2026-12-12 UTC
+
+PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
+selection, partial translations, placeholder mismatches and malformed catalogs.
+PASS: compiled locale migration and language-independent policy checks. Translation
+completeness remains a separate build-time gate. Authentic game execution and
+rendering are NOT_RUN; these synthetic checks do not establish gameplay behavior.
+
+
 ## Human-guided beta implementation — 2026-11-04 UTC
 
 Initial HEAD `e6cfaeb3281244961023ae19bd4af1e636395de1`. Current source is identified

@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "audit_date": "2026-11-04",
+  "audit_date": "2026-12-12",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
   "tracked_baseline_count": 159,
-  "files_count": 319,
+  "files_count": 320,
   "coverage_counts": {
-    "MANUAL_FULL_TEXT": 229,
+    "MANUAL_FULL_TEXT": 230,
     "SELF_MANIFEST_FULL_SET_CHECK": 1,
     "BINARY_FULL_DECODE_AND_PROVENANCE": 1,
     "GENERATED_FULL_BYTE_COMPARISON": 50,
@@ -125,16 +125,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 67629,
-      "lines": 1028,
-      "sha256": "5a037b79fe8d85f7fdf31fbfbcd6d87eb15f8d58440ac9165566c2eacd7c2cbe",
+      "bytes": 68085,
+      "lines": 1037,
+      "sha256": "584e0e6eb3b7be59a8fb3732bd65590e4c64d043d13de93b738b38f8d072521b",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -448,16 +448,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 68163,
-      "lines": 981,
-      "sha256": "ee654abec28cac1ae37fb1e7dd796577d735b6407ee0b6e83e30d26bda308a27",
+      "bytes": 68619,
+      "lines": 990,
+      "sha256": "6f65c1c5f42448d18905d32bac8d3b0c7ef1817b0fe84f53e5538df9ebf33f7a",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2301,6 +2301,19 @@
       "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
     },
     {
+      "path": "src/RouteKeeper.Core/LocaleDictionaries.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 4260,
+      "lines": 75,
+      "sha256": "66798a926fec86fe532377953704671e352a45cc95f7432bd1d52f9bf4e18b29",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+    },
+    {
       "path": "src/RouteKeeper.Core/NeutralCatalog.cs",
       "bytes": 13375,
       "lines": 195,
@@ -2373,16 +2386,16 @@
     },
     {
       "path": "src/RouteKeeper.Core/RouteKeeper.Core.csproj",
-      "bytes": 322,
-      "lines": 4,
-      "sha256": "744ae472ea4a5a9d55ce05e3bfb8dbda4036c0745141a9702b55aa6059de723b",
+      "bytes": 403,
+      "lines": 5,
+      "sha256": "917f2ee5cad5fdd69bb6f830cd2d2c76de3afebb99825e078bc6420414befd89",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Entire maintained change inspected; applicable localization, rule/golden, layout, authentic offline compilation/preservation and packaging checks; see docs/localization-validation.md.",
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [],
-      "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "src/RouteKeeper.Core/StoryEligibility.cs",
@@ -2406,10 +2419,10 @@
       "findings": [
         "A26"
       ],
-      "bytes": 3378,
-      "lines": 47,
-      "sha256": "155caf64cf068afd0ebc0dc4b7598c244ad3382a488d9e953968f1fa129bff10",
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "bytes": 2993,
+      "lines": 43,
+      "sha256": "6decaef52f813b45c4d9f3516f009e811aeed0774f454a6b1c33d747063fd582",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "src/RouteKeeper.Decisions/DecisionPolicy.cs",
@@ -2781,9 +2794,9 @@
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 19081,
-      "lines": 242,
-      "sha256": "2049dd326efb4d1bae7d2adcd15d35d674446f1cca7fa834af46bf5d48e334f9",
+      "bytes": 20994,
+      "lines": 271,
+      "sha256": "a3f371418e5e46b2fd2866d5d7905dcdb133f46ee61bf9ca9798a4af3d4197d5",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2792,7 +2805,7 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
