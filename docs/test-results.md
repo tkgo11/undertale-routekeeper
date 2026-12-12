@@ -979,3 +979,9 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+### Route-state golden snapshots (2026-12-12)
+
+Synthetic Core suite exercises the checked-in transition snapshots and reports a
+unified diff on mismatch. This is source-model regression coverage; authentic
+runtime gameplay remains NOT_RUN.

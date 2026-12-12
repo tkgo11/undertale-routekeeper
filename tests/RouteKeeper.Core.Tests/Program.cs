@@ -53,6 +53,8 @@ void Assert(bool condition, string message = "Assertion failed") { if (!conditio
 GameState Candidate() => new(RouteCatalog.Get(RouteId.TruePacifist).Requirements.ToDictionary(r => r.Fact, r => (int?)r.Expected).Concat(new Dictionary<string, int?> { ["papyrus_hangout_available"] = 1, ["undyne_hangout_available"] = 1, ["alphys_date_available"] = 1, ["true_lab_available"] = 1, ["mettaton_defeated"] = 1 }).ToDictionary(x => x.Key, x => x.Value));
 GameState With(GameState state, string key, int? value) => new(new Dictionary<string, int?>(state.Facts) { [key] = value });
 
+Check("Scripted route state matches golden snapshots", RouteStateGolden.Verify);
+
 Check("Unknown initialization covers optional observations and all domain facts",()=>{
     var source=GmlRuleEmitter.EmitNativeFiles()["fact_init.gml"];
     foreach(var fact in FactDomains.KnownFacts.Concat(NeutralCatalog.Facts).Concat(NeutralGoals.Facts).Distinct())

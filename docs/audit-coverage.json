@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "audit_date": "2026-11-04",
+  "audit_date": "2026-12-12",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
   "tracked_baseline_count": 159,
-  "files_count": 319,
+  "files_count": 321,
   "coverage_counts": {
-    "MANUAL_FULL_TEXT": 229,
+    "MANUAL_FULL_TEXT": 231,
     "SELF_MANIFEST_FULL_SET_CHECK": 1,
     "BINARY_FULL_DECODE_AND_PROVENANCE": 1,
     "GENERATED_FULL_BYTE_COMPARISON": 50,
@@ -125,16 +125,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 67629,
-      "lines": 1028,
-      "sha256": "5a037b79fe8d85f7fdf31fbfbcd6d87eb15f8d58440ac9165566c2eacd7c2cbe",
+      "bytes": 68088,
+      "lines": 1034,
+      "sha256": "416bb9a52f6e84afd7e2f9ab5e6d9d55454a422e6c834f5ee8be0b61dea17466",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -448,16 +448,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 68163,
-      "lines": 981,
-      "sha256": "ee654abec28cac1ae37fb1e7dd796577d735b6407ee0b6e83e30d26bda308a27",
+      "bytes": 68404,
+      "lines": 987,
+      "sha256": "c41ed2fd2db4a3b40bff3217fb23079ecb55d3fb0c5cd30816484992e75b422d",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "reviewed_against_head": "b1e64a4c2bf2107766a4693178dfe4dd254a467f"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2781,9 +2781,9 @@
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 19081,
-      "lines": 242,
-      "sha256": "2049dd326efb4d1bae7d2adcd15d35d674446f1cca7fa834af46bf5d48e334f9",
+      "bytes": 19163,
+      "lines": 244,
+      "sha256": "6dcdfee0403efdd73d5e7d20c96ec1a5c603a046a5751c347bf3d327d5852370",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2792,7 +2792,7 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
@@ -2807,6 +2807,19 @@
       "findings": [
         "A09"
       ]
+    },
+    {
+      "path": "tests/RouteKeeper.Core.Tests/RouteStateGolden.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 3468,
+      "lines": 66,
+      "sha256": "b9724fb1d08bf3f2659ae3270279b6a0a9d290ca394a7a124eb7652b1b6ccd7f",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tests/RouteKeeper.Decisions.Tests/Program.cs",
@@ -2998,6 +3011,19 @@
       "findings": [
         "A09"
       ]
+    },
+    {
+      "path": "tests/golden/route-state.json",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 13978,
+      "lines": 530,
+      "sha256": "94f457f70b6a71a7dcd2e03177d62cb1ea9aa13c6632b04e05f7dd66a9da58fa",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tools/audit-endings.py",

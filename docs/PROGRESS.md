@@ -1026,3 +1026,9 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+### Route-state golden snapshots (2026-12-12)
+
+The Core synthetic suite pins scripted witness-model snapshots for a fresh run,
+ordinary kill, boss spare, reset, genocide quota increments and repeated no-op.
+Regenerate deliberately with `UPDATE_GOLDEN=1 dotnet run --project tests/RouteKeeper.Core.Tests -c Release` and review the resulting diff. The models do not consume clock or RNG inputs; combat outcomes are scripted assumptions, not gameplay evidence.
