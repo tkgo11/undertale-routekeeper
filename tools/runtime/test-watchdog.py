@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import time
 import unittest
 import uuid
@@ -17,6 +18,116 @@ watchdog = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(watchdog)
 EVIDENCE = HERE.parents[1] / '.research/windows-20261029-watchdog'
 EXE = str(Path(sys._base_executable).with_name('pythonw.exe'))  # No launcher/console-host descendants.
+
+
+class ScriptedRuntime:
+    """A fixed sequence of clock, heartbeat and process observations."""
+    windows = True
+    identities = {1: {'path': 'controller', 'ticks': 1, 'sha256': 'a'},
+                  2: {'path': 'target', 'ticks': 2, 'sha256': 'b'}}
+
+    def __init__(self, samples):
+        self.samples = samples
+        self.index = 0
+        self.stopped = False
+        self.closed = []
+
+    @property
+    def sample(self):
+        return self.samples[self.index]
+
+    def prepare(self):
+        pass
+
+    def process(self, pid, terminate=False):
+        runtime = self
+        class FakeProcess:
+            def identity(self):
+                return runtime.identities[pid]
+            def alive(self):
+                return not runtime.stopped and (pid != 2 or runtime.sample.get('target_alive', True))
+            def stop(self):
+                runtime.stopped = True
+            def close(self):
+                runtime.closed.append(pid)
+        return FakeProcess()
+
+    def descendants(self, pid, known):
+        return set(known) | set(self.sample.get('descendants', ()))
+
+    def monotonic(self):
+        return self.sample['time']
+
+    def pause_pressed(self):
+        return False
+
+    def heartbeat(self, path):
+        value = self.sample['heartbeat']
+        if isinstance(value, Exception):
+            raise value
+        return {'sequence': value}
+
+    def sleep(self, seconds):
+        self.index += 1
+        if self.index >= len(self.samples):
+            raise AssertionError('Guardian exceeded scripted samples')
+
+
+class WatchdogSampleTests(unittest.TestCase):
+    def run_samples(self, samples):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            config = {'timeoutSeconds': 1,
+                      'controller': {'pid': 1, **ScriptedRuntime.identities[1]},
+                      'target': {'pid': 2, **ScriptedRuntime.identities[2]}}
+            path = root / 'config.json'
+            path.write_text(json.dumps(config), encoding='utf-8', newline='\n')
+            runtime = ScriptedRuntime(samples)
+            watchdog.run(path, runtime=runtime)
+            result = json.loads((root / 'result.json').read_text(encoding='utf-8'))
+            return runtime, result
+
+    def test_short_sharing_gap_then_progress(self):
+        runtime, result = self.run_samples([
+            {'time': 0, 'heartbeat': 0},
+            {'time': .3, 'heartbeat': PermissionError(13, 'sharing gap')},
+            {'time': .4, 'heartbeat': 1},
+            {'time': 1.0, 'heartbeat': 1},
+            {'time': 1.41, 'heartbeat': 1},
+        ])
+        self.assertEqual(result['reason'], 'stale-heartbeat')
+        self.assertEqual(runtime.sample['time'], 1.41)
+        self.assertTrue(runtime.stopped)
+
+    def test_missing_sample_does_not_extend_deadline(self):
+        runtime, result = self.run_samples([
+            {'time': 0, 'heartbeat': 0},
+            {'time': .8, 'heartbeat': FileNotFoundError()},
+            {'time': 1.01, 'heartbeat': FileNotFoundError()},
+        ])
+        self.assertEqual(result['reason'], 'stale-heartbeat')
+        self.assertEqual(runtime.sample['time'], 1.01)
+
+    def test_natural_exit_final_census_fences_unknown_child(self):
+        runtime, result = self.run_samples([
+            {'time': 0, 'heartbeat': 0},
+            {'time': .1, 'heartbeat': 0, 'target_alive': False, 'descendants': [3]},
+        ])
+        self.assertEqual(result['result'], 'UNKNOWN_DESCENDANTS_PRESERVED')
+        self.assertEqual(result['descendants'], [3])
+        self.assertFalse(runtime.stopped)
+
+
+class WatchdogPathTests(unittest.TestCase):
+    def test_hardlinked_control_file_refused(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'source.json'
+            source.write_text('{}', encoding='utf-8', newline='\n')
+            destination = root / 'linked.json'
+            os.link(source, destination)
+            with self.assertRaisesRegex(ValueError, 'Hardlinked'):
+                watchdog.safe_path(destination)
 
 
 @unittest.skipUnless(os.name == 'nt', 'Actual Windows process API test')
@@ -160,14 +271,6 @@ class WatchdogTests(unittest.TestCase):
         self.start()
         (self.root / 'disarm.request').write_text('{}', encoding='utf-8', newline='\n')
         self.stopped('premature-disarm')
-
-    def test_hardlinked_control_file_refused(self):
-        source = self.root / 'source.json'
-        source.write_text('{}', encoding='utf-8', newline='\n')
-        destination = self.root / 'linked.json'
-        os.link(source, destination)
-        with self.assertRaisesRegex(ValueError, 'Hardlinked'):
-            watchdog.safe_path(destination)
 
     def test_unchanged_sequence_cannot_extend_deadline(self):
         self.start()

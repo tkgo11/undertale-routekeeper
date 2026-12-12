@@ -1,5 +1,7 @@
 # Progress and resumption
 
+Watchdog loop observations can be supplied by a scripted runtime for portable tests. The hardlink path test now runs without native processes. The remaining native Windows watchdog tests still use wall time and process ordering; determinism work remains incomplete.
+
 ## Human-guided beta implementation — 2026-11-04 UTC
 
 Initial HEAD `e6cfaeb3281244961023ae19bd4af1e636395de1`. Current source is identified

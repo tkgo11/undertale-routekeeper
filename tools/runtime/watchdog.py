@@ -137,7 +137,37 @@ def publish(path, value):
         os.fsync(output.fileno())
 
 
-def run(config_path):
+class Runtime:
+    """Operating-system observations used by the guardian loop."""
+    windows = os.name == 'nt'
+
+    def process(self, pid, terminate=False):
+        return Process(pid, terminate=terminate)
+
+    def descendants(self, pid, known):
+        return descendants(pid, known)
+
+    def monotonic(self):
+        return time.monotonic()
+
+    def sleep(self, seconds):
+        time.sleep(seconds)
+
+    def prepare(self):
+        self.user = ctypes.WinDLL('user32', use_last_error=True)
+        self.user.GetAsyncKeyState.argtypes = [ctypes.c_int]
+        self.user.GetAsyncKeyState.restype = ctypes.c_short
+
+    def pause_pressed(self):
+        return bool(self.user.GetAsyncKeyState(19) & 0x8000)
+
+    def heartbeat(self, path):
+        return json.loads(safe_path(path).read_text(encoding='utf-8'))
+
+
+def run(config_path, runtime=None):
+    if runtime is None:
+        runtime = Runtime()
     config_path = safe_path(config_path)
     config = json.loads(config_path.read_text(encoding='utf-8'))
     root = safe_path(config_path.parent)
@@ -149,36 +179,34 @@ def run(config_path):
         raise ValueError('Invalid scoped absolute guardian deadline')
     if config['controller']['pid'] == config['target']['pid']:
         raise ValueError('Controller cannot be termination target')
-    controller = Process(config['controller']['pid'])
+    controller = runtime.process(config['controller']['pid'])
     target = None
     armed = False
     try:
-        target = Process(config['target']['pid'], terminate=True)
+        target = runtime.process(config['target']['pid'], terminate=True)
         if not matches(controller.identity(), config['controller']) or not matches(target.identity(), config['target']):
             raise ValueError('Process identity mismatch; no termination authorized')
         publish(root / 'ready.json', {'schema': 1, 'pid': os.getpid(), 'target': config['target'], 'startedUtc': time.time()})
         armed = True
-        last_heartbeat = time.monotonic()
+        last_heartbeat = runtime.monotonic()
         started = last_heartbeat
         sequence = -1
         observed_descendants = set()
-        user = ctypes.WinDLL('user32', use_last_error=True)
-        user.GetAsyncKeyState.argtypes = [ctypes.c_int]
-        user.GetAsyncKeyState.restype = ctypes.c_short
+        runtime.prepare()
         while target.alive():
             reason = None
             heartbeat_error = None
             try:
-                observed_descendants = descendants(config['target']['pid'], observed_descendants)
+                observed_descendants = runtime.descendants(config['target']['pid'], observed_descendants)
                 if observed_descendants:
                     reason = 'unexpected-descendant'
             except (OSError, ValueError):
                 reason = 'descendant-census-unverified'
             if not controller.alive():
                 reason = 'controller-exited'
-            elif user.GetAsyncKeyState(19) & 0x8000:
+            elif runtime.pause_pressed():
                 reason = 'pause-emergency-stop'
-            elif time.monotonic() - started >= maximum:
+            elif runtime.monotonic() - started >= maximum:
                 reason = 'absolute-session-timeout'
             elif safe_path(root / 'abort.request').exists():
                 reason = 'emergency-stop'
@@ -187,20 +215,20 @@ def run(config_path):
                 reason = 'premature-disarm'
             elif not reason:
                 try:
-                    heartbeat = json.loads(safe_path(root / 'heartbeat.json').read_text(encoding='utf-8'))
+                    heartbeat = runtime.heartbeat(root / 'heartbeat.json')
                     current = heartbeat['sequence']
                     if type(current) is not int or current < sequence:
                         raise ValueError('Invalid heartbeat sequence')
                     if current > sequence:
                         sequence = current
-                        last_heartbeat = time.monotonic()
+                        last_heartbeat = runtime.monotonic()
                 except (FileNotFoundError, json.JSONDecodeError):
                     pass  # A bounded atomic-publication gap cannot extend the deadline.
                 except (OSError, KeyError, TypeError, ValueError) as error:
                     # ReplaceFile can briefly make the published path unreadable
                     # on Windows. No observed progress means no deadline extension.
                     # CPython's text open can expose EACCES without winerror.
-                    sharing_gap = (os.name == 'nt' and isinstance(error, PermissionError)
+                    sharing_gap = (runtime.windows and isinstance(error, PermissionError)
                                    and (getattr(error, 'winerror', None) in (5, 32)
                                         or (getattr(error, 'winerror', None) is None and error.errno == 13)))
                     if not sharing_gap:
@@ -208,7 +236,7 @@ def run(config_path):
                         heartbeat_error = {'type': type(error).__name__, 'message': str(error),
                                            'errno': getattr(error, 'errno', None),
                                            'winerror': getattr(error, 'winerror', None)}
-                if time.monotonic() - last_heartbeat >= timeout:
+                if runtime.monotonic() - last_heartbeat >= timeout:
                     reason = 'stale-heartbeat'
             if reason:
                 detail = {'heartbeatError': heartbeat_error} if heartbeat_error else {}
@@ -223,10 +251,10 @@ def run(config_path):
                                               'descendantPolicy': 'PRESERVED_NOT_TERMINATED',
                                               'saveRecovery': 'NOT_ATTEMPTED', **detail})
                 return
-            time.sleep(0.1)
+            runtime.sleep(0.1)
         # Include a final census after natural target exit. A child retains its
         # creator PID even when the creator has exited; it must fence restoration.
-        observed_descendants = descendants(config['target']['pid'], observed_descendants)
+        observed_descendants = runtime.descendants(config['target']['pid'], observed_descendants)
         verdict = 'UNKNOWN_DESCENDANTS_PRESERVED' if observed_descendants else 'OWNED_PROCESS_EXITED'
         publish(root / 'result.json', {'schema': 1, 'result': verdict, 'descendants': sorted(observed_descendants),
                                       'descendantPolicy': 'PRESERVED_NOT_TERMINATED', 'saveRecovery': 'NOT_ATTEMPTED'})
