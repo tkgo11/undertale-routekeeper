@@ -50,13 +50,12 @@ public sealed record Requirement(string Fact, int Expected, bool Irreversible, s
     public bool? IsMet(GameState state)
     {
         var value = state[Fact];
-        if (value is int known && Matches(known)) return true;
         if (GuardFact is not null)
         {
             if (state[GuardFact] is not int guard) return null;
             if (guard < GuardMinimum) return true;
         }
-        return value is null ? null : false;
+        return value is int known ? Matches(known) : null;
     }
     public string Minimal=>TextCatalog.Get(MinimalKey,0);
     public string Detailed=>TextCatalog.Get(DetailedKey,0);
