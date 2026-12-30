@@ -1027,8 +1027,29 @@ of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
 
+## Public beta distribution (2026-12-02 KST)
+
+Owner reports successful manual testing and requests distribution. Exact test
+scope, build identity and independent gameplay evidence were not supplied. Public
+beta only: publish the verified Windows ZIP and SHA-256 checksum from the same
+successful synthetic CI run using a separate prerelease tag. Keep the private
+input draft, exact-profile refusals, legacy Run NO-GO and native safety gates.
+No gameplay or compatibility promotion. No automatic publication on ordinary pushes.
+
+## Player-facing repository presentation (2026-12-03 KST)
+
+Reorganized the public README around download, features, setup, compatibility and
+FAQ; added a Korean landing page, original SVG branding, contribution guidance
+and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
+profile, release workflow or safety policy was changed. Reference layouts:
+UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.
+
 ### Route-state golden snapshots (2026-12-12)
 
 The Core synthetic suite pins scripted witness-model snapshots for a fresh run,
 ordinary kill, boss spare, reset, genocide quota increments and repeated no-op.
 Regenerate deliberately with `UPDATE_GOLDEN=1 dotnet run --project tests/RouteKeeper.Core.Tests -c Release` and review the resulting diff. The models do not consume clock or RNG inputs; combat outcomes are scripted assumptions, not gameplay evidence.
+
+Merge of main into route-state golden snapshots preserves both documentation histories
+and the combined audit inventory. The Release solution build passed after restoring the Windows Desktop reference
+pack; Core and inventory checks passed locally.
