@@ -23,6 +23,7 @@ if(args is ["--verify-gml",var checkedDirectory])
         if(File.ReadAllText(Path.Combine(checkedDirectory,name)).Replace("\r\n","\n")!=source.Replace("\r\n","\n"))throw new Exception("Stale generated "+name);
     Console.WriteLine("PASS Neutral generated source matches model");return;
 }
+ExhaustiveContract.Run();
 int passed=0;
 void Check(string name,Action run) { run();passed++;Console.WriteLine("PASS "+name); }
 void Assert(bool condition) { if(!condition)throw new Exception("Assertion failed"); }
