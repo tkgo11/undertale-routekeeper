@@ -988,3 +988,32 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+## Public beta distribution verification (2026-12-02 KST)
+
+Owner-reported manual testing: successful, scope unspecified; independent
+native/gameplay verification remains NOT_RUN. Main CI run 41929313599 at
+083c6092809d4ce609ecf7f9cfdcc49007d2829e reported success for all four synthetic
+matrix jobs and the Windows package step; authentic structural job skipped.
+Its artifacts were no longer listed at inspection. New release workflow execution
+and public asset verification remain NOT_RUN at time of this change; publishing
+requires the new run's successful matrix and fresh ZIP verification.
+
+Initial release workflow run 46908648292 failed before jobs started; the release
+predicate contained an unquoted YAML colon. Folded scalar syntax corrects that
+parse defect; no new successful execution is claimed yet.
+
+## Repository presentation checks (2026-12-03 KST)
+
+Documentation-only changes: relative file targets and audit hashes checked
+against the candidate tree; SVG is original artwork, not runtime evidence.
+GitHub rendered appearance and new CI execution remain NOT_RUN at editing time.
+No change to gameplay, compatibility or private-input verification status.
+
+## Locale fallback branch merge verification (2026-12-30)
+
+PASS: Core tests 40/40, including runtime locale fallback; localization tests 37
+with one optional E2E skip; localization generated freshness and audit inventory.
+PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
+solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
+local offline cache. Authentic gameplay remains NOT_RUN.

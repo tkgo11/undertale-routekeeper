@@ -1035,3 +1035,27 @@ locale-atlas selection, current-locale restoration before the footer, and absenc
 of global font mutation. All37 localization tests passed (one optional skip).
 Only test/documentation inventory changed; runtime source and genuine evidence
 pins remain unchanged. Hosted rerun status is reported separately.
+
+## Public beta distribution (2026-12-02 KST)
+
+Owner reports successful manual testing and requests distribution. Exact test
+scope, build identity and independent gameplay evidence were not supplied. Public
+beta only: publish the verified Windows ZIP and SHA-256 checksum from the same
+successful synthetic CI run using a separate prerelease tag. Keep the private
+input draft, exact-profile refusals, legacy Run NO-GO and native safety gates.
+No gameplay or compatibility promotion. No automatic publication on ordinary pushes.
+
+## Player-facing repository presentation (2026-12-03 KST)
+
+Reorganized the public README around download, features, setup, compatibility and
+FAQ; added a Korean landing page, original SVG branding, contribution guidance
+and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
+profile, release workflow or safety policy was changed. Reference layouts:
+UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.
+
+## Locale fallback branch merge (2026-12-30)
+
+Merged current main presentation and distribution changes with runtime locale
+fallback validation. Reconciled the audit inventory against the combined tree.
+Offline cross-platform checks passed; the full solution build is blocked locally
+by the unavailable Windows Desktop reference pack. No gameplay was run.
