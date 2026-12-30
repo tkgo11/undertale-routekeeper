@@ -52,14 +52,19 @@ public static class OwnedFiles
         string temp = path + ".pending-" + Guid.NewGuid().ToString("N");
         // A crash leaves an uncommitted pending file, never a partially published revision.
         Create(temp, bytes);
-        NoLinks(path); NoLinks(temp);
-        File.Move(temp, path, false);
+        try
+        {
+            NoLinks(path); NoLinks(temp);
+            File.Move(temp, path, false);
+        }
+        finally { File.Delete(temp); }
     }
     public static void Replace(string path, byte[] bytes)
     {
         NoLinks(path);
         string temp = path + ".pending-" + Guid.NewGuid().ToString("N");
         Create(temp, bytes);
-        NoLinks(path); NoLinks(temp); File.Move(temp, path, true);
+        try { NoLinks(path); NoLinks(temp); File.Move(temp, path, true); }
+        finally { File.Delete(temp); }
     }
 }
