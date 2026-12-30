@@ -101,7 +101,7 @@ public static class BetaJson
 {
     public static JsonSerializerOptions Options { get; } = new()
     {
-        WriteIndented = true, PropertyNameCaseInsensitive = false, MaxDepth = 32,
+        WriteIndented = true, PropertyNameCaseInsensitive = false, MaxDepth = 32, AllowDuplicateProperties = false,
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         Converters = { new JsonStringEnumConverter(allowIntegerValues: false) }
     };
