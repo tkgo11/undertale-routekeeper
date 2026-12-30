@@ -12,6 +12,7 @@ if (args is ["--authentic", var inputDirectory])
     return;
 }
 
+InventoryContract.Run();
 var directory = Path.Combine(Path.GetTempPath(), "routekeeper-saves-" + Guid.NewGuid());
 Directory.CreateDirectory(directory);
 var checks = 0;

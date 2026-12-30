@@ -123,7 +123,10 @@ def main():
     try:
         print(json.dumps(observe(args.snapshot, args.expected_sha256, args.original, args.sources), ensure_ascii=True))
         return 0
-    except (OSError, ValueError, TypeError, KeyError) as error:
+    except OSError:
+        print(json.dumps(dict(result='BLOCKED', reason='Evidence unavailable')), file=sys.stderr)
+        return 2
+    except (ValueError, TypeError, KeyError) as error:
         print(json.dumps(dict(result='BLOCKED', reason=str(error))), file=sys.stderr)
         return 2
 
