@@ -8,6 +8,21 @@ PASS: compiled locale migration and language-independent policy checks. Translat
 completeness remains a separate build-time gate. Authentic game execution and
 rendering are NOT_RUN; these synthetic checks do not establish gameplay behavior.
 
+## Intermediate Genocide transition snapshots — 2026-12-10 UTC
+
+The source-modeled Genocide witness now exposes all four settled regional kill
+counters, required encounter flags, the stage-completion flag and Snowdrake
+availability. The model can expose an ordinary kill before overworld settlement
+for a mixed encounter. Late NEO abandonment is decided using the settled
+Hotland/CORE count and persists after the pending NEO kill is banked. Sans
+advances the final objective without increasing the modeled kill total.
+
+Core compares both Genocide variants against a supported slice of the native
+state adapter and the emitted route and objective rules. The model leaves
+ordinary EXP, LV, exact room and plot unobserved. Decisions and the original
+conditional-slice audit continue to provide separate policy and source evidence.
+See [test-results.md](test-results.md) for evidence and limitations. Native gameplay
+is NOT_RUN. The compatibility profile remains InspectedOnly and legacy Run remains NO-GO.
 
 ## Human-guided beta implementation — 2026-11-04 UTC
 
@@ -1052,6 +1067,11 @@ FAQ; added a Korean landing page, original SVG branding, contribution guidance
 and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
 profile, release workflow or safety policy was changed. Reference layouts:
 UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.
+
+Localization parity: English and Korean now have an automated strict JSON, key,
+placeholder and untranslated-copy regression in the existing Python CI suite.
+The Korean detailed encounter guidance retains its supplied character. Generated
+native text is rebuilt; gameplay and authentic candidate validation remain NOT_RUN.
 
 ## Locale fallback branch merge (2026-12-30)
 

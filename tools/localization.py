@@ -26,6 +26,58 @@ def load(path):
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
 
 
+# Controller labels, the product name and numeric progress formats are shared
+# deliberately between English and Korean; see locales/README.md.
+IDENTICAL_EN_KO = frozenset({
+    'ui.title', 'ui.progress', 'ui.progress_compact', 'input.joystick_button',
+    'input.pad_select', 'input.pad_start', 'input.pad_l1', 'input.pad_l2',
+    'input.pad_l3', 'input.pad_r1', 'input.pad_r2', 'input.pad_r3',
+})
+
+
+def check_en_ko_parity(en_json, ko_json, supplied):
+    """Validate catalog JSON strings against each other and the substitution contract."""
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result: raise ValueError('Duplicate JSON key: ' + key)
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError('Invalid JSON constant: ' + value)
+
+    catalogs = {}
+    for tag, source in [('en', en_json), ('ko', ko_json)]:
+        try:
+            catalogs[tag] = json.loads(source, object_pairs_hook=unique, parse_constant=invalid_constant)
+        except ValueError as error:
+            raise ValueError(tag + ': ' + str(error)) from error
+        if not isinstance(catalogs[tag], dict) or any(not isinstance(v, str) for v in catalogs[tag].values()):
+            raise ValueError(tag + ': expected an object of strings')
+    en, ko = catalogs['en'], catalogs['ko']
+    errors = []
+    for tag, missing in [('en', ko.keys() - en.keys()), ('ko', en.keys() - ko.keys())]:
+        errors.extend('Missing ' + tag + ' key: ' + key for key in sorted(missing))
+    for key in sorted(en.keys() | ko.keys()):
+        placeholders = {}
+        for tag, catalog in catalogs.items():
+            if key not in catalog: continue
+            value = catalog[key]
+            placeholders[tag] = set(PLACEHOLDER.findall(value))
+            unknown = placeholders[tag] - set(supplied.get(key, ()))
+            if unknown:
+                errors.append(tag + ':' + key + ' has unsupplied placeholders: ' + ', '.join(sorted(unknown)))
+            if '{' in PLACEHOLDER.sub('', value) or '}' in PLACEHOLDER.sub('', value):
+                errors.append(tag + ':' + key + ' has malformed placeholder')
+        if len(placeholders) == 2:
+            if placeholders['en'] != placeholders['ko']:
+                errors.append('Placeholder mismatch ' + key + ': en=' + str(sorted(placeholders['en'])) + ' ko=' + str(sorted(placeholders['ko'])))
+            if key not in IDENTICAL_EN_KO and ' '.join(en[key].split()) == ' '.join(ko[key].split()):
+                errors.append('Untranslated ko copy: ' + key)
+    if errors: raise ValueError('\n'.join(errors))
+
+
 def mapping(path):
     value=load(path)
     if not isinstance(value,dict):raise ValueError('Expected JSON object: '+path.name)

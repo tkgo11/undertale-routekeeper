@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 69417,
-      "lines": 1061,
-      "sha256": "9ed959ae7b30b762e621bd671863e5da657d7ffe2f9e25d94cb04f115e0a1d3c",
+      "bytes": 70747,
+      "lines": 1081,
+      "sha256": "3839c41c22bfaac3759b90d354751d82fdce91031c0c67fc2d11072260145e62",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "8437eef87b77a91d3801e1f95f8ef8269f505e79"
+      "reviewed_against_head": "821e10eb1a5052cc5176cdc260fa3be4db7cbccf"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 70232,
-      "lines": 1019,
-      "sha256": "2359961e8d91c69d3f0c5c15e531215ee88e9af989c4bd652f3c754318c57b2f",
+      "bytes": 73190,
+      "lines": 1060,
+      "sha256": "faef5265fcfedbb449d684fd6b8920cee9b889d950c5996dab791650f635c847",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "8437eef87b77a91d3801e1f95f8ef8269f505e79"
+      "reviewed_against_head": "821e10eb1a5052cc5176cdc260fa3be4db7cbccf"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -1395,10 +1395,10 @@
       "verified_scope": "Entire output regenerated and compared; locale registry/dictionaries/font source and licenses inspected;30 locale tests including authentic four-locale/two-font compile/reload; original resource preservation. See docs/localization-validation.md.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 27531,
+      "bytes": 27552,
       "lines": 239,
-      "sha256": "fe59055cddae0725c32fe0c7c1f54a373c88252a6c8250d2c58b5f6e060b987c",
-      "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
+      "sha256": "d6cbe7c586b2d99c4e0266c4cfaa5c40ea03e0899163198623f18b9d7d33172b",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "integration/gml/ui_box.gml",
@@ -1969,10 +1969,10 @@
       "verified_scope": "Entire maintained change inspected; pre-fix controls and focused/full offline regressions as applicable, unchanged generated GML/resource comparisons, four-RID packaging. See docs/offline-audit-2026-10-27.md for evidence and limitations.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 8547,
-      "lines": 137,
-      "sha256": "e53630544de44f0529af174923a27ec3bfe709085434a19f8cfbd531c8c31516",
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "bytes": 8811,
+      "lines": 141,
+      "sha256": "84c3c8302e1a1553d8b905af07e0f62136321b5971c42d616ff033338b82d016",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "locales/context.json",
@@ -1982,10 +1982,10 @@
       "verified_scope": "All records validated against canonical/context schema, required/obsolete/empty keys, placeholders, Unicode/glyph/layout gates and pre-refactor own-mod migration fixture; deterministic native generation and authentic compilation.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 40243,
-      "lines": 1467,
-      "sha256": "b9c3004830ab0d8541f124fffb53219c3f87443d85b045e5eaaeb8f828a7ab0c",
-      "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
+      "bytes": 40220,
+      "lines": 1465,
+      "sha256": "7a349cf1b905a7d2069ebd0f8ad473b779fd165bf40a627ace6372d578e8e6fc",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "locales/en.json",
@@ -2021,10 +2021,10 @@
       "verified_scope": "All records validated against canonical/context schema, required/obsolete/empty keys, placeholders, Unicode/glyph/layout gates and pre-refactor own-mod migration fixture; deterministic native generation and authentic compilation.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 22222,
+      "bytes": 22243,
       "lines": 239,
-      "sha256": "95e69781dcaf5d564db69909c4da76efcfbfe88da3ae5efd8001a8ba50be6131",
-      "reviewed_against_head": "05695725a76ad019402eba66d119e21640733899"
+      "sha256": "9689dd05e79620fb8edbb5f2b760d956dfa876d9175a6eda8b2f03c7075b3637",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "locales/languages.json",
@@ -2338,9 +2338,9 @@
     },
     {
       "path": "src/RouteKeeper.Core/GenocideTransitionModel.cs",
-      "bytes": 4949,
-      "lines": 85,
-      "sha256": "12d28a0cd7760ff250b2a3b192fee5415b17de09db32d65b6859de2fd42bffea",
+      "bytes": 7315,
+      "lines": 143,
+      "sha256": "28ec854f21025a2d7a9b738107376d88d2cb6ab54181fb7119f3938b67979d8b",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2350,7 +2350,7 @@
         "A26",
         "A27"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "src/RouteKeeper.Core/GmlRuleEmitter.cs",
@@ -2872,9 +2872,9 @@
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 20994,
-      "lines": 271,
-      "sha256": "a3f371418e5e46b2fd2866d5d7905dcdb133f46ee61bf9ca9798a4af3d4197d5",
+      "bytes": 31072,
+      "lines": 438,
+      "sha256": "b124d2e345ba433601b9c051c9942d0fc5c79155b09442d65f177eebcc087f23",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2883,13 +2883,13 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
+      "reviewed_against_head": "821e10eb1a5052cc5176cdc260fa3be4db7cbccf"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
-      "bytes": 322,
-      "lines": 4,
-      "sha256": "f8e8eda683f32e8bd0b8ed2b1200532a107fcf25d89a4d258303fb68a23ea19d",
+      "bytes": 464,
+      "lines": 5,
+      "sha256": "4e4220b68356b930e19a68e1a9cee944220a48463f137438b8caa36748619e37",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2897,7 +2897,8 @@
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
       "findings": [
         "A09"
-      ]
+      ],
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tests/RouteKeeper.Decisions.Tests/Program.cs",
@@ -3171,10 +3172,10 @@
         "A22",
         "A23"
       ],
-      "bytes": 20831,
-      "lines": 288,
-      "sha256": "3ef684e8cca052621a20b4bbb806b736e3da1c70fd0c123bdc9dcb0c069b95c9",
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "bytes": 23471,
+      "lines": 340,
+      "sha256": "1b1e6fc1d74e60428b71a3725019ef5f188b134b9454dbc2e86af517b841d40e",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tools/native_acquisition.py",
@@ -4137,10 +4138,10 @@
       "verified_scope": "Entire maintained change inspected; pre-fix controls and focused/full offline regressions as applicable, unchanged generated GML/resource comparisons, four-RID packaging. See docs/offline-audit-2026-10-27.md for evidence and limitations.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 20457,
-      "lines": 288,
-      "sha256": "2cd098a807fb8ea8027e7fc4a92b28965c8cc4299648e83f2e18bf103b9b87a4",
-      "reviewed_against_head": "4d0a11920fd610c94e7482cc9eb4bbb5ff1854a6"
+      "bytes": 22629,
+      "lines": 328,
+      "sha256": "baaeb48f52a2fdafa60399d1a0e44ac849578bfda63c9a4dafaf8b1183fbf928",
+      "reviewed_against_head": "cf064de1cd612f2de8faee584b813d4678bc097b"
     },
     {
       "path": "tools/test_native_acquisition.py",
