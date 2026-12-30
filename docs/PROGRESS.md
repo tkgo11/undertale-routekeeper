@@ -1043,3 +1043,13 @@ FAQ; added a Korean landing page, original SVG branding, contribution guidance
 and issue templates. Preserved the former README as DEVELOPMENT.md. No game code,
 profile, release workflow or safety policy was changed. Reference layouts:
 UndertaleModTool, G3M, UTDR Mod Manager and Undertale Remastered NS.
+
+### Route-state golden snapshots (2026-12-12)
+
+The Core synthetic suite pins scripted witness-model snapshots for a fresh run,
+ordinary kill, boss spare, reset, genocide quota increments and repeated no-op.
+Regenerate deliberately with `UPDATE_GOLDEN=1 dotnet run --project tests/RouteKeeper.Core.Tests -c Release` and review the resulting diff. The models do not consume clock or RNG inputs; combat outcomes are scripted assumptions, not gameplay evidence.
+
+Merge of main into route-state golden snapshots preserves both documentation histories
+and the combined audit inventory. The Release solution build passed after restoring the Windows Desktop reference
+pack; Core and inventory checks passed locally.

@@ -1000,3 +1000,15 @@ Documentation-only changes: relative file targets and audit hashes checked
 against the candidate tree; SVG is original artwork, not runtime evidence.
 GitHub rendered appearance and new CI execution remain NOT_RUN at editing time.
 No change to gameplay, compatibility or private-input verification status.
+
+### Route-state golden snapshots (2026-12-12)
+
+Synthetic Core suite exercises the checked-in transition snapshots and reports a
+unified diff on mismatch. This is source-model regression coverage; authentic
+runtime gameplay remains NOT_RUN.
+
+### Route-state golden merge validation
+
+PASS: Release solution build with normal dependency restore, Core suite (40/40),
+audit inventory tests and inventory reconciliation. Test invocations used no
+network dependency. Authentic runtime remains NOT_RUN.

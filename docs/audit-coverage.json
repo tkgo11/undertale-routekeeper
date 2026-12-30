@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "audit_date": "2026-12-02",
+  "audit_date": "2026-12-30",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
   "tracked_baseline_count": 159,
-  "files_count": 325,
+  "files_count": 327,
   "coverage_counts": {
-    "MANUAL_FULL_TEXT": 235,
+    "MANUAL_FULL_TEXT": 237,
     "SELF_MANIFEST_FULL_SET_CHECK": 1,
     "BINARY_FULL_DECODE_AND_PROVENANCE": 1,
     "GENERATED_FULL_BYTE_COMPARISON": 50,
@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 68604,
-      "lines": 1045,
-      "sha256": "0556d93870f13e78c51e035e56a7fe25d3332aa5eb8b62757825759d389d4506",
+      "bytes": 69313,
+      "lines": 1055,
+      "sha256": "4536c66ce89dfbc25f9ed4be2bdad41c9527369406746f3c0199dccbe0e537e9",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
+      "reviewed_against_head": "a6ca8562f23f9a62d2780d9fb5f41722eb0e2b2c"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 69335,
-      "lines": 1002,
-      "sha256": "841781f12ddbb687b6f0cdc21f6e139b34d98722b07620057e86476bfe77cf1e",
+      "bytes": 69831,
+      "lines": 1014,
+      "sha256": "2609a8bd87dce0c0f48a4b1eb4e611b2f90bfe3ca8f7e44028803ce3f1cf11ce",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "c5f7dfedb3043019999ea3a2c5aa58d37a8cff7a"
+      "reviewed_against_head": "a6ca8562f23f9a62d2780d9fb5f41722eb0e2b2c"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2859,9 +2859,9 @@
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/Program.cs",
-      "bytes": 19081,
-      "lines": 242,
-      "sha256": "2049dd326efb4d1bae7d2adcd15d35d674446f1cca7fa834af46bf5d48e334f9",
+      "bytes": 19163,
+      "lines": 244,
+      "sha256": "6dcdfee0403efdd73d5e7d20c96ec1a5c603a046a5751c347bf3d327d5852370",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2870,7 +2870,7 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tests/RouteKeeper.Core.Tests/RouteKeeper.Core.Tests.csproj",
@@ -2885,6 +2885,19 @@
       "findings": [
         "A09"
       ]
+    },
+    {
+      "path": "tests/RouteKeeper.Core.Tests/RouteStateGolden.cs",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 3468,
+      "lines": 66,
+      "sha256": "b9724fb1d08bf3f2659ae3270279b6a0a9d290ca394a7a124eb7652b1b6ccd7f",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tests/RouteKeeper.Decisions.Tests/Program.cs",
@@ -3076,6 +3089,19 @@
       "findings": [
         "A09"
       ]
+    },
+    {
+      "path": "tests/golden/route-state.json",
+      "inspection": "COMPLETE",
+      "method": "MANUAL_FULL_TEXT",
+      "verification": "PASS",
+      "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
+      "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
+      "findings": [],
+      "bytes": 13978,
+      "lines": 530,
+      "sha256": "94f457f70b6a71a7dcd2e03177d62cb1ea9aa13c6632b04e05f7dd66a9da58fa",
+      "reviewed_against_head": "083c6092809d4ce609ecf7f9cfdcc49007d2829e"
     },
     {
       "path": "tools/audit-endings.py",
