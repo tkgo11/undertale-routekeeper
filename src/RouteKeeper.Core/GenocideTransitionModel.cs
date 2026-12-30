@@ -35,14 +35,23 @@ public sealed class GenocideTransitionModel
     }
     void Kill(int count,string name){kills+=count;pending+=count;events.Add(name+":kills+"+count);}
     public void Settle(){flags[202+area]=Get(202+area)+pending;events.Add("overworld-return:region="+area+":delta="+pending);pending=0;}
-    public void Ordinary(int count)
+    public void Ordinary(int count) => Ordinary(count, settleLastKill: true);
+
+    // A mixed encounter can be observed after an ordinary kill and before the
+    // overworld settles its delta. Earlier kills in the batch settle as usual.
+    public void Ordinary(int count, bool settleLastKill)
     {
-        if(count<1||pending!=0||(long)Get(202+area)+count>new[]{20,16,18,40}[area])throw new InvalidOperationException("No remaining modeled population.");
-        for(int i=0;i<count;i++){Kill(1,"ordinary-encounter:region="+area);Settle();}
+        if (count < 1 || pending != 0 || (long)Get(202 + area) + count > new[] { 20, 16, 18, 40 }[area])
+            throw new InvalidOperationException("No remaining modeled population.");
+        for (int i = 0; i < count; i++)
+        {
+            Kill(1, "ordinary-encounter:region=" + area);
+            if (settleLastKill || i < count - 1) Settle();
+        }
     }
     public void Toriel()
     {
-        if(area!=0||Get(202)<19)throw new InvalidOperationException("Ruins deadline missed.");
+        if(area!=0||pending!=0||Get(202)<19)throw new InvalidOperationException("Ruins deadline missed.");
         flags[45]=4;Kill(1,"Toriel");Settle();if(Stage!=2)throw new InvalidOperationException();area=1;
     }
     public void Unique(int flag,int expectedStage,int count,string name)
@@ -62,17 +71,66 @@ public sealed class GenocideTransitionModel
         flags[425]=1;Kill(1,"NEO-before-regional-settlement");
     }
     public void Sans(){if(sans||Stage!=16||pending!=0)throw new InvalidOperationException("Sans unavailable or already resolved.");sans=true;events.Add("Sans-death-c35:EXP-floor99999");}
-    public GameState Snapshot(bool sold)
+    // The ordinary witness has no live Snowdrake between modeled events.
+    public GameState Snapshot(bool sold) => Snapshot(sold, snowdrakePresent: false);
+
+    // A caller sampling the final multi-enemy encounter can supply its instance
+    // observation. Outside that observation, the model cannot infer the actor's presence.
+    public GameState Snapshot(bool sold, bool? snowdrakePresent)
     {
-        var f=new Dictionary<string,int?>{["kills"]=kills,["kills_total"]=kills,["murder_level"]=Stage,["genocide_stage"]=Stage,
-            ["neutral_undyne_friendship"]=0,["neutral_alphys_friendship"]=0,["hard_mode"]=0,["world_erased"]=0,["true_lab_completed"]=0,
-            ["genocide_aborted"]=Get(27),["snowdrake_lost"]=0,["sans_defeated"]=sans?1:0,["soul_sold"]=sold?1:0};
-        foreach(var (boss,flag) in new[]{("toriel",45),("papyrus",67),("undyne",350),("mettaton",425)}) {
-            f["neutral_"+boss+"_dead"]=Get(flag)>0?1:0;f[boss+"_resolved"]=Get(flag)>0?1:0;
+        int stage = Stage;
+        bool aborted = Get(27) != 0;
+        bool snowdrakeKilled = Get(57) == 2;
+        int? snowdrakeLost = Get(203) < 16 || snowdrakeKilled ? 0 : snowdrakePresent switch
+        {
+            true => 0,
+            false => 1,
+            null => null
+        };
+        var facts = new Dictionary<string, int?>
+        {
+            ["kills"] = kills,
+            ["kills_total"] = kills,
+            // The global kill count includes the pending battle delta. The
+            // native regional facts still read the settled flags until return.
+            ["kills_ruins"] = Get(202),
+            ["kills_snowdin"] = Get(203),
+            ["kills_waterfall"] = Get(204),
+            ["kills_hotland_core"] = Get(205),
+            ["murder_level"] = stage,
+            ["genocide_stage"] = stage,
+            ["genocide_aborted"] = aborted ? 1 : 0,
+            ["genocide_requirements_completed"] = stage == 16 && !aborted ? 1 : 0,
+            ["snowdrake_killed"] = snowdrakeKilled ? 1 : 0,
+            ["snowdrake_lost"] = snowdrakeLost,
+            ["doggo_killed"] = Get(52) == 1 ? 1 : 0,
+            ["dogi_killed"] = Get(53) == 1 ? 1 : 0,
+            ["greater_dog_killed"] = Get(54) == 1 ? 1 : 0,
+            ["shyren_killed"] = Get(81) == 1 ? 1 : 0,
+            ["glad_dummy_killed"] = Get(252) == 1 ? 1 : 0,
+            ["monster_kid_attacked"] = Get(251) == 1 ? 1 : 0,
+            ["royal_guards_killed"] = Get(402) == 1 ? 1 : 0,
+            ["muffet_killed"] = Get(397) == 1 ? 1 : 0,
+            ["neutral_undyne_friendship"] = 0,
+            ["neutral_alphys_friendship"] = 0,
+            ["hard_mode"] = 0,
+            ["world_erased"] = 0,
+            ["true_lab_completed"] = 0,
+            ["sans_defeated"] = sans ? 1 : 0,
+            ["soul_sold"] = sold ? 1 : 0
+        };
+        foreach (var (boss, flag, deathValue) in new[]
+        {
+            ("toriel", 45, 4), ("papyrus", 67, 1), ("undyne", 350, 1), ("mettaton", 425, 1)
+        })
+        {
+            int defeated = Get(flag) == deathValue ? 1 : 0;
+            facts["neutral_" + boss + "_dead"] = defeated;
+            facts[boss + "_resolved"] = defeated;
         }
-        f["mettaton_defeated"]=f["mettaton_resolved"];
-        if(sans)f["experience"]=99999;
-        return new(f);
+        facts["mettaton_defeated"] = facts["mettaton_resolved"];
+        if (sans) facts["experience"] = 99999;
+        return new(facts);
     }
     public static GenocideTransitionModel Witness(bool abandonLate)
     {
