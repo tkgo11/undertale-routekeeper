@@ -1,5 +1,42 @@
 # Verification evidence
 
+## Intermediate Genocide transition snapshots — 2026-12-10 UTC
+
+- **FAIL (reproduction on main `cf064de`)** — with the new regression alone, 39 of
+  40 Core checks passed. At 19 settled Ruins kills, the intermediate witness
+  produced no `quota_ruins` objective. The detailed objective should report one
+  remaining kill.
+- **PASS (offline source model)** — all four quota boundaries, Toriel contributing
+  the twentieth Ruins kill, Snowdin at 15 plus a pending mixed-encounter kill,
+  the final Snowdrake actor observation at the quota, and pending versus settled NEO
+  counts are covered. An early NEO kill at 39 stays abandoned after settling to 40.
+  A quota-met NEO kill leads to Sans, whose defeat advances the throne objective
+  and raises modeled EXP to 99999 without increasing kills. Both history variants
+  exercise status, objective ID, localized text and progress parity.
+- **PASS (Release build and Linux CI checks)** — zero warnings/errors.
+  Core 41, Decisions 89, Audit 9,325, Neutral 60, History 17, Tool 64, Saves 11
+  and Beta 280. The 25 Linux CI Python lint, test and generated UI/font commands
+  passed with the localization contributor E2E enabled. Synthetic G3M delta
+  encode/decode and the shared UI check (696 comparisons) passed.
+- **PASS (generated sources)** — the official Core generator produced
+  byte-identical native route files. Neutral, Decisions, localization, UI and
+  font freshness checks passed. The original-derived golden file is unchanged.
+- **PASS (tool packaging)** — self-contained tool packages built for linux-x64,
+  win-x64, osx-arm64 and osx-x64 on Linux. The self-contained Windows Beta app
+  cross-published successfully. Windows package construction smoke is NOT_RUN.
+- **PASS (independent code review)** — the initial Snowdrake fixture tested
+  the adapter's settled-at-quota predicate only. Review prompted a separate
+  pending mixed-encounter fixture and separation from the successful route
+  witness. The follow-up review checked the pending-entry invariants.
+- **BLOCKED (authentic structural compilation and source re-extraction)** —
+  the exact private `data.win` and original source dump are unavailable.
+  Audit runs the checked-in original-derived expectations.
+- **NOT_RUN** — Steam, UNDERTALE, original runner gameplay, Windows-native
+  integration and macOS-native execution. The C#/GML comparison interprets
+  selected adapter assignments and emitted guidance with test inputs. It does
+  not execute GameMaker, validate combat/RNG or infer ordinary XP, LV or plot.
+  Save-safety and permanent-history protections and InspectedOnly remain in force.
+
 ## Human-guided beta implementation — 2026-11-04 UTC
 
 Initial HEAD `e6cfaeb3281244961023ae19bd4af1e636395de1`. Current source is identified

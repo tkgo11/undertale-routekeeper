@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using RouteKeeper.Core;
 
 if (args is ["--verify-locales"]) {
@@ -178,6 +179,172 @@ Check("Epilogue mismatch only blocks after the choice resolves", () => {
     var state=With(With(Candidate(),"epilogue_matches",0),"epilogue_resolved",0);
     Assert(RouteEvaluator.Evaluate(RouteId.TruePacifist,state).Status==RouteStatus.ON_TRACK);
     Assert(RouteEvaluator.Evaluate(RouteId.TruePacifist,With(state,"epilogue_resolved",1)).Status==RouteStatus.BLOCKED);
+});
+Check("Intermediate Genocide witness reports the Ruins quota", () => {
+    var model = new GenocideTransitionModel();
+    model.Ordinary(19);
+    var result = RouteEvaluator.Evaluate(RouteId.Genocide, model.Snapshot(false), SpoilerLevel.Detailed);
+    var next = result.Objectives.SingleOrDefault();
+    Assert(next?.Fact == "quota_ruins" && Regex.Match(next.Text, @"[0-9]+").Value == "1",
+        "Expected a Ruins quota objective with one kill remaining at 19 settled kills.");
+});
+Check("Modeled Genocide transitions match native facts and guidance in both variants", () => {
+    var adapter = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "state_read.gml"));
+    var adapterFacts = new[]
+    {
+        "kills_ruins", "kills_snowdin", "kills_waterfall", "kills_hotland_core",
+        "genocide_stage", "murder_level", "genocide_aborted", "genocide_requirements_completed", "sans_defeated",
+        "snowdrake_killed", "snowdrake_lost", "doggo_killed", "dogi_killed", "greater_dog_killed",
+        "shyren_killed", "glad_dummy_killed", "monster_kid_attacked", "royal_guards_killed", "muffet_killed",
+        "neutral_toriel_dead", "neutral_papyrus_dead", "neutral_undyne_dead", "neutral_mettaton_dead",
+        "toriel_resolved", "papyrus_resolved", "undyne_resolved", "mettaton_resolved", "mettaton_defeated"
+    };
+    // Evaluate the selected native assignments in source order. Supply the
+    // modeled murder stage (audited independently), an early plot value, and
+    // representative XP below the Sans floor until his modeled defeat.
+    var adapterLines = adapter.Split('\n').Where(line => adapterFacts.Any(fact =>
+        line.StartsWith($"global.rk_{fact} = ", StringComparison.Ordinal)));
+    var adapterSlice = string.Join("\n", adapterLines) + "\nreturn 0;";
+    var objectiveSource = nativeFiles["route_objective.gml"];
+    void Verify(GenocideTransitionModel model, int stage, string objective,
+        RouteStatus status = RouteStatus.ACTION_REQUIRED, bool snowdrakePresent = false, string? region = null, int settled = 0,
+        int? remaining = null)
+    {
+        foreach (bool sold in new[] { false, true })
+        {
+            var route = sold ? RouteId.SoullessGenocide : RouteId.Genocide;
+            var state = model.Snapshot(sold, snowdrakePresent);
+            Assert(state["genocide_stage"] == stage, $"Expected stage {stage}");
+            if (region is not null) Assert(state["kills_" + region] == settled, $"Expected {settled} in {region}");
+            var source = Regex.Replace(adapterSlice, @"global\.flag\[(\d+)\]",
+                match => model.Flags.GetValueOrDefault(int.Parse(match.Groups[1].Value)).ToString());
+            source = source.Replace("scr_murderlv()", stage.ToString())
+                .Replace("instance_exists(obj_snowdrake)", snowdrakePresent ? "1" : "0")
+                .Replace("global.plot", "0").Replace("global.xp", objective == "genocide_throne" ? "99999" : "0");
+            var native = new GmlObjectiveInterpreter(source, new Dictionary<string, int?>());
+            native.Run();
+            foreach (var fact in adapterFacts)
+                Assert(native.Integer(fact) == state[fact], $"Native adapter differs on {fact} at stage {stage}");
+
+            var facts = new Dictionary<string, int?>(state.Facts) { ["target_route"] = (int)route };
+            foreach (var fact in adapterFacts) facts[fact] = native.Integer(fact);
+            Assert(new GmlSubsetInterpreter(nativeFiles[$"route_evaluate_{(int)route}.gml"], facts).Run() == (int)status,
+                $"Native status mismatch at {objective}");
+            foreach (var language in Enum.GetValues<Language>())
+            foreach (var spoilers in Enum.GetValues<SpoilerLevel>())
+            {
+                var result = RouteEvaluator.Evaluate(route, state, spoilers, language);
+                var next = result.Objectives.FirstOrDefault();
+                Assert(result.Status == status && next?.Fact == objective, $"Expected {status}/{objective} for {route}");
+                if (remaining is int count)
+                    Assert(Regex.Match(next!.Text, @"[0-9]+").Value == count.ToString(), $"Expected {count} remaining for {objective}");
+                facts["language"] = (int)language;
+                facts["spoilers"] = (int)spoilers;
+                var nativeObjective = new GmlObjectiveInterpreter(objectiveSource, facts);
+                Assert(nativeObjective.Run() == next!.Text && nativeObjective.Text("objective_id") == objective &&
+                    nativeObjective.Integer("progress_met") == result.MetRequirements &&
+                    nativeObjective.Integer("progress_total") == result.TotalRequirements,
+                    $"Native objective or progress differs at {objective}");
+            }
+            var wrongHistory = sold ? RouteId.Genocide : RouteId.SoullessGenocide;
+            Assert(RouteEvaluator.Evaluate(wrongHistory, state).Reasons.Contains("invalidated:soul_sold"),
+                "Snapshot history must select only the matching variant.");
+        }
+    }
+
+    void SnowdinDogs(GenocideTransitionModel model)
+    {
+        model.Unique(52, 2, 1, "Doggo");
+        model.Unique(53, 3, 2, "Dogi");
+        model.Unique(54, 4, 1, "GreaterDog");
+    }
+
+    var mixed = new GenocideTransitionModel();
+    mixed.Ordinary(19);
+    mixed.Toriel();
+    SnowdinDogs(mixed);
+    mixed.Ordinary(11);
+    int preBattleKills = mixed.Snapshot(false)["kills"] ?? throw new Exception("Missing global kill count.");
+    mixed.Ordinary(1, settleLastKill: false);
+    Assert(mixed.Snapshot(false)["kills"] == preBattleKills + 1, "The mixed battle increments the global count.");
+    Verify(mixed, 5, "snowdrake", snowdrakePresent: true, region: "snowdin", settled: 15);
+    mixed.Settle();
+    Assert(mixed.Snapshot(false)["kills"] == preBattleKills + 1, "Returning settles the delta once.");
+    Verify(mixed, 5, "snowdrake_lost", RouteStatus.BLOCKED, region: "snowdin", settled: 16);
+    // Also probe the adapter's live-at-quota predicate with an explicit actor
+    // observation on the same numeric flags, independently of encounter order.
+    Verify(mixed, 5, "snowdrake", snowdrakePresent: true, region: "snowdin", settled: 16);
+    Assert(RouteEvaluator.Evaluate(RouteId.Genocide, mixed.Snapshot(false, snowdrakePresent: null)).Status
+        == RouteStatus.UNKNOWN, "Unobserved final encounter presence must remain unknown.");
+
+    foreach (bool abandon in new[] { false, true })
+    {
+        var model = new GenocideTransitionModel();
+        Verify(model, 0, "quota_ruins", region: "ruins", settled: 0, remaining: 20);
+        model.Ordinary(19);
+        Verify(model, 0, "quota_ruins", region: "ruins", settled: 19, remaining: 1);
+        if (!abandon)
+        {
+            model.Ordinary(1, settleLastKill: false);
+            Verify(model, 0, "quota_ruins", region: "ruins", settled: 19, remaining: 1);
+            var pendingEvents = model.Events.ToArray();
+            bool refused = false;
+            try { model.Toriel(); }
+            catch (InvalidOperationException) { refused = true; }
+            Assert(refused && model.Snapshot(false)["toriel_resolved"] == 0 && model.Events.SequenceEqual(pendingEvents),
+                "A pending ordinary kill must settle before the model can start Toriel.");
+            model.Settle();
+            Verify(model, 1, "toriel", region: "ruins", settled: 20);
+        }
+        model.Toriel();
+        Verify(model, 2, "doggo", region: "ruins", settled: abandon ? 20 : 21);
+        SnowdinDogs(model);
+        model.Ordinary(10);
+        Verify(model, 5, "snowdrake", region: "snowdin", settled: 14);
+        model.Unique(57, 5, 1, "Snowdrake");
+        Verify(model, 6, "quota_snowdin", region: "snowdin", settled: 15, remaining: 1);
+        model.Ordinary(1);
+        Verify(model, 7, "papyrus", region: "snowdin", settled: 16);
+        model.Papyrus();
+        model.Unique(81, 8, 1, "Shyren");
+        model.Unique(252, 9, 1, "GladDummy");
+        model.Ordinary(15);
+        Verify(model, 10, "quota_waterfall", region: "waterfall", settled: 17, remaining: 1);
+        model.Ordinary(1);
+        Verify(model, 11, "undyne", region: "waterfall", settled: 18);
+        model.Undying();
+        model.Unique(402, 12, 2, "RoyalGuards");
+        model.Unique(397, 13, 1, "Muffet");
+        model.Ordinary(36);
+        Verify(model, 14, "quota_hotland_core", region: "hotland_core", settled: 39, remaining: 1);
+        if (!abandon)
+        {
+            model.Ordinary(1);
+            Verify(model, 15, "mettaton_neo", region: "hotland_core", settled: 40);
+        }
+        var beforeNeo = model.Snapshot(false);
+        model.Neo();
+        var pending = model.Snapshot(false);
+        int quotaCount = abandon ? 39 : 40;
+        Assert(beforeNeo["kills"] is int beforeKills && pending["kills"] == beforeKills + 1 &&
+            pending["kills_total"] == pending["kills"] &&
+            pending["experience"] is null && pending["level"] is null && pending["plot10"] is null,
+            "NEO updates total kills before settlement; unmodeled numeric observations must remain unknown.");
+        Verify(model, abandon ? 14 : 16, abandon ? "genocide_aborted" : "genocide_final",
+            abandon ? RouteStatus.BLOCKED : RouteStatus.ACTION_REQUIRED, region: "hotland_core", settled: quotaCount);
+        model.Settle();
+        Assert(model.Snapshot(false)["kills"] == pending["kills"], "Settlement must not count NEO twice.");
+        Verify(model, abandon ? 15 : 16, abandon ? "genocide_aborted" : "genocide_final",
+            abandon ? RouteStatus.BLOCKED : RouteStatus.ACTION_REQUIRED, region: "hotland_core", settled: quotaCount + 1);
+        if (!abandon)
+        {
+            model.Sans();
+            Assert(model.Snapshot(false)["experience"] == 99999 && model.Snapshot(false)["kills"] == pending["kills"],
+                "Sans grants the modeled EXP floor without another counted kill.");
+            Verify(model, 16, "genocide_throne", RouteStatus.ON_TRACK);
+        }
+    }
+
 });
 Check("Missing Snowdrake blocks before an exhausted region's boss", () => {
     var state=GameState.From(("hard_mode",0),("world_erased",0),("genocide_aborted",0),("genocide_stage",5),
