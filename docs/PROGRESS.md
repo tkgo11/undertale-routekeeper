@@ -1,5 +1,13 @@
 # Progress and resumption
 
+## Runtime locale fallback — 2026-12-12 UTC
+
+PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
+selection, partial translations, placeholder mismatches and malformed catalogs.
+PASS: compiled locale migration and language-independent policy checks. Translation
+completeness remains a separate build-time gate. Authentic game execution and
+rendering are NOT_RUN; these synthetic checks do not establish gameplay behavior.
+
 ## Intermediate Genocide transition snapshots — 2026-12-10 UTC
 
 The source-modeled Genocide witness now exposes all four settled regional kill
@@ -1064,3 +1072,10 @@ Localization parity: English and Korean now have an automated strict JSON, key,
 placeholder and untranslated-copy regression in the existing Python CI suite.
 The Korean detailed encounter guidance retains its supplied character. Generated
 native text is rebuilt; gameplay and authentic candidate validation remain NOT_RUN.
+
+## Locale fallback branch merge (2026-12-30)
+
+Merged current main presentation and distribution changes with runtime locale
+fallback validation. Reconciled the audit inventory against the combined tree.
+Offline cross-platform checks passed; the full solution build is blocked locally
+by the unavailable Windows Desktop reference pack. No gameplay was run.

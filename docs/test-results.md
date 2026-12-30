@@ -1,5 +1,13 @@
 # Verification evidence
 
+## Runtime locale fallback — 2026-12-12 UTC
+
+PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
+selection, partial translations, placeholder mismatches and malformed catalogs.
+PASS: compiled locale migration and language-independent policy checks. Translation
+completeness remains a separate build-time gate. Authentic game execution and
+rendering are NOT_RUN; these synthetic checks do not establish gameplay behavior.
+
 ## Intermediate Genocide transition snapshots — 2026-12-10 UTC
 
 - **FAIL (reproduction on main `cf064de`)** — with the new regression alone, 39 of
@@ -1042,3 +1050,11 @@ Localization parity regression: synthetic in-memory cases exercise duplicate JSO
 missing keys in both directions, mismatched and unsupplied placeholders, and
 untranslated copies. The enabled English/Korean catalogs are checked in the same
 CI suite. Authentic compilation and gameplay for the revised text are NOT_RUN.
+
+## Locale fallback branch merge verification (2026-12-30)
+
+PASS: Core tests 40/40, including runtime locale fallback; localization tests 37
+with one optional E2E skip; localization generated freshness and audit inventory.
+PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
+solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
+local offline cache. Authentic gameplay remains NOT_RUN.
