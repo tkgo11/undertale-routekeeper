@@ -1085,3 +1085,8 @@ by the unavailable Windows Desktop reference pack. No gameplay was run.
 Added isolated journal-state and interrupted-install recovery contracts, including
 external modification refusals and repeated restoration. Invalid SHA-256 text and
 empty profile identifiers now fail closed. Authentic game files were not used.
+
+## Save newline validation
+
+Read-only save parsing now rejects files containing both LF and CRLF separators.
+Synthetic regression coverage preserves pure newline, BOM and trailing-newline behavior.

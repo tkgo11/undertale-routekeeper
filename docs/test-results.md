@@ -1065,3 +1065,10 @@ PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
 journals, resumed installs, repeated restores, malformed journals and external
 changes while preserving the pristine backup. PASS: audit inventory after
 reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
+
+## Save newline validation
+
+PASS: 24 synthetic save preservation checks, including mixed newline rejection,
+pure LF and CRLF, UTF-8 BOM, trailing newlines and lone CR rejection. The mixed
+newline regression failed against the original parser before the fix. Authentic
+save inspection and gameplay remain NOT_RUN; no game files were accessed.
