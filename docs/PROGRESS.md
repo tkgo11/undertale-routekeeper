@@ -1,5 +1,13 @@
 # Progress and resumption
 
+## Watchdog contract fixtures follow bounded hashing — 2027-01-01 UTC
+
+`tools/test_watchdog_contract.py` mocked `Process.identity()` without the new
+`hash_limit` argument, so the portable mocked guardian contracts failed on every
+platform on this branch. The fixture now accepts and records the limit, and new
+contracts assert configured, default and invalid `executableHashLimitBytes`
+handling. Guardian behavior itself is unchanged.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
