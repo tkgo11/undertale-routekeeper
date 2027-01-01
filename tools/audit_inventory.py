@@ -5,7 +5,7 @@ from collections import Counter
 from datetime import datetime, timezone
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import subprocess
 import tempfile
 
@@ -17,7 +17,16 @@ def tracked(root):
     return set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=root).decode().split('\0')) - {''}
 
 
+def validate_path(root, path):
+    windows = PureWindowsPath(path)
+    if (Path(path).is_absolute() or windows.drive or windows.root
+            or '..' in Path(path).parts or '..' in windows.parts
+            or not (root / path).resolve().is_relative_to(root.resolve())):
+        raise ValueError('Unsafe audit path (must stay inside repository): ' + path)
+
+
 def facts(root, path):
+    validate_path(root, path)
     file = root / path
     if file.is_symlink():
         raise ValueError('Tracked links require a separate audit; refused: ' + path)
@@ -29,6 +38,8 @@ def facts(root, path):
 def reconcile(root, manifest, reviewed=None):
     paths = tracked(root)
     rows = manifest['files']
+    for path in paths | {r['path'] for r in rows} | (reviewed or set()):
+        validate_path(root, path)
     existing = {r['path']: r for r in rows}
     if len(existing) != len(rows):
         raise ValueError('Duplicate audit path')
@@ -71,6 +82,9 @@ def main():
     p.add_argument('--refresh', action='store_true')
     p.add_argument('--reviewed', nargs='*', default=[])
     a = p.parse_args()
+    for path in a.reviewed:
+        validate_path(ROOT, path)
+    validate_path(ROOT, MANIFEST)
     file = ROOT / MANIFEST
     if file.is_symlink():
         raise ValueError('Linked inventory refused')

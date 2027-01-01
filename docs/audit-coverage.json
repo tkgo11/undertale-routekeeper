@@ -3129,10 +3129,10 @@
       "findings": [
         "A19"
       ],
-      "bytes": 4104,
-      "lines": 93,
-      "sha256": "2a9d3ff60e1581dff3cff8901452fa5f33e718f746f71036f8b10328830ebc7b",
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "bytes": 4715,
+      "lines": 107,
+      "sha256": "fda4b36546dfb7853b5e65bdcae26554a7e1003abf6f771ddd482558235fa083",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/human_beta.py",
@@ -4060,10 +4060,10 @@
       "findings": [
         "A19"
       ],
-      "bytes": 2415,
-      "lines": 46,
-      "sha256": "5f4104a0d21fd42fb58789cb88caf5e25f5e9dce6885a1674d8c6523d41c4d45",
-      "reviewed_against_head": "bf552d788cbf89c4ee79af6a9e5fbd030f85413e"
+      "bytes": 4962,
+      "lines": 92,
+      "sha256": "20ac576311b82d3739f860b1755848428742cc1619825d0fccff6b38cb708bdd",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/test_audit_source_order.py",

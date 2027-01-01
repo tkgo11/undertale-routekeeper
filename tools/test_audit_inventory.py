@@ -1,5 +1,7 @@
 """Synthetic content drift tests; no repository creation or game access."""
 import copy
+import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -23,6 +25,50 @@ class Inventory(unittest.TestCase):
 
     def test_complete_set_and_content(self):
         self.assertEqual(self.check(), self.manifest)
+
+    def test_unsafe_manifest_and_reviewed_paths(self):
+        for path in ['/outside/file', '../outside', 'nested/../source.txt',
+                     r'C:\outside\file', r'C:relative', r'\\server\share\file', r'nested\..\file']:
+            with self.subTest(path=path):
+                manifest = copy.deepcopy(self.manifest)
+                manifest['files'].append(dict(path=path))
+                with self.assertRaisesRegex(ValueError, 'Unsafe audit path'):
+                    self.check(manifest)
+                with self.assertRaisesRegex(ValueError, 'Unsafe audit path'):
+                    self.check(reviewed={path})
+
+    def test_symlink_escaping_root_rejected(self):
+        with tempfile.TemporaryDirectory() as outside:
+            (self.root / 'escape').symlink_to(outside, target_is_directory=True)
+            manifest = copy.deepcopy(self.manifest)
+            manifest['files'].append(dict(path='escape/file.txt'))
+            with self.assertRaisesRegex(ValueError, 'Unsafe audit path'):
+                self.check(manifest)
+            with self.assertRaisesRegex(ValueError, 'Unsafe audit path'):
+                self.check(reviewed={'escape/file.txt'})
+
+    def test_valid_nested_path(self):
+        (self.root / 'nested').mkdir()
+        (self.root / 'nested' / 'file.txt').write_text('nested', encoding='utf-8', newline='\n')
+        self.paths.add('nested/file.txt')
+        self.manifest['files'].append(dict(path='nested/file.txt', method='MANUAL_FULL_TEXT',
+                                           inspection='COMPLETE', **audit.facts(self.root, 'nested/file.txt')))
+        self.manifest['files_count'] += 1
+        self.manifest['coverage_counts']['MANUAL_FULL_TEXT'] += 1
+        self.assertEqual(self.check(), self.manifest)
+        self.assertEqual(self.check(reviewed={'nested/file.txt'})['files_count'], 3)
+
+    def test_audit_mode_reports_unsafe_path_without_writing_manifest(self):
+        file = self.root / audit.MANIFEST
+        file.parent.mkdir()
+        self.manifest['files'].append(dict(path='../outside'))
+        original = json.dumps(self.manifest)
+        file.write_text(original, encoding='utf-8', newline='\n')
+        with patch.object(audit, 'ROOT', self.root), patch.object(audit, 'tracked', return_value=self.paths), \
+                patch.object(sys, 'argv', ['audit_inventory.py']):
+            with self.assertRaisesRegex(ValueError, 'Unsafe audit path'):
+                audit.main()
+        self.assertEqual(file.read_text(encoding='utf-8'), original)
 
     def test_unreviewed_changes_cannot_be_blessed_by_refresh(self):
         (self.root / 'source.txt').write_text('CHANGED', encoding='utf-8', newline='\n')
