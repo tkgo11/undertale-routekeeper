@@ -1,5 +1,19 @@
 # Verification evidence
 
+## Watchdog stop and evidence polling race hardening — 2027-01-01 UTC
+
+- **FAIL (reproduced before fix)** — mocked `Process.stop()` contract: when
+  `TerminateProcess` returned `ERROR_ACCESS_DENIED` for an owned process that had
+  just exited, the old code raised instead of accepting the completed stop.
+- **PASS** — `python tools/test_watchdog_contract.py`: nine portable mocked
+  contracts, including exit between the liveness check and the request, refusal
+  for a still-alive access denial, and refusal for other termination errors.
+- **PASS** — `python tools/test_source_encoding.py`, `python tools/audit_inventory.py`
+  and `python tools/test_audit_inventory.py`.
+- **NOT_RUN** — native Windows `python tools/runtime/test-watchdog.py` (21 tests
+  skipped on this host): the evidence polling change is exercised only there.
+  Authentic game, Steam and gameplay execution remain NOT_RUN.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale

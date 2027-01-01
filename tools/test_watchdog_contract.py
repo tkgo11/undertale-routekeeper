@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, call, patch
 
 spec = importlib.util.spec_from_file_location('guardian_contract', Path(__file__).parent / 'runtime/watchdog.py')
 guardian = importlib.util.module_from_spec(spec)
@@ -54,6 +54,41 @@ class GuardianFailures(unittest.TestCase):
                 with self.assertRaises((OSError, ValueError)):
                     guardian.run(path)
             return events, state
+
+    def test_stop_accepts_process_exit_between_liveness_check_and_request(self):
+        process = guardian.Process.__new__(guardian.Process)
+        process.handle = 1234
+        process.api = Mock()
+        process.api.WaitForSingleObject.side_effect = [258, 0, 0]
+        process.api.TerminateProcess.return_value = 0
+        with patch.object(guardian.ctypes, 'get_last_error', return_value=5, create=True):
+            process.stop()
+        self.assertEqual(process.api.WaitForSingleObject.call_args_list,
+                         [call(1234, 0), call(1234, 0), call(1234, 5000)])
+        process.api.TerminateProcess.assert_called_once_with(1234, 197)
+
+    def test_stop_refuses_access_denied_for_still_alive_process(self):
+        process = guardian.Process.__new__(guardian.Process)
+        process.handle = 1234
+        process.api = Mock()
+        process.api.WaitForSingleObject.side_effect = [258, 258]
+        process.api.TerminateProcess.return_value = 0
+        with patch.object(guardian.ctypes, 'get_last_error', return_value=5, create=True), \
+             patch.object(guardian.ctypes, 'WinError', side_effect=OSError, create=True):
+            with self.assertRaises(OSError):
+                process.stop()
+        self.assertEqual(process.api.TerminateProcess.call_count, 1)
+
+    def test_stop_still_refuses_other_termination_errors(self):
+        process = guardian.Process.__new__(guardian.Process)
+        process.handle = 1234
+        process.api = Mock()
+        process.api.WaitForSingleObject.side_effect = [258, 0]
+        process.api.TerminateProcess.return_value = 0
+        with patch.object(guardian.ctypes, 'get_last_error', return_value=6, create=True), \
+             patch.object(guardian.ctypes, 'WinError', side_effect=OSError, create=True):
+            with self.assertRaises(OSError):
+                process.stop()
 
     def test_failed_stop_receipt_does_not_skip_owned_termination(self):
         events, state = self.exercise('stop.json')
