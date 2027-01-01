@@ -31,6 +31,7 @@ try
     checks += ScenarioCatalogContract.Run(catalog);
     checks += NativeReceiptContract.Run(catalog);
     checks += TestingHistoryContract.Run(root, catalog);
+    checks += ReportsScreenshotContract.Run(root, catalog);
     Check(catalog.Scenarios.Where(s => s.Id.StartsWith("neutral-", StringComparison.Ordinal)).Count() == 19, "Any Neutral and all 18 specific target IDs represented");
     Check(catalog.Scenarios.Single(s => s.Id == "reset").Risk == Risk.HighRisk && catalog.Scenarios.Single(s => s.Id == "save-load").Risk == Risk.HighRisk, "SAVE and RESET excluded from smoke authorization");
     var duplicate = catalog with { Scenarios = [catalog.Scenarios[0], catalog.Scenarios[0]] };
