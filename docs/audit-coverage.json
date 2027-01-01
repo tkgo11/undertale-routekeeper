@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 71078,
-      "lines": 1088,
-      "sha256": "932c630229d386a6e8f578747554fbef1bae4761a15b69369df9b79a2a81af71",
+      "bytes": 71277,
+      "lines": 1093,
+      "sha256": "ffc71d217bff032431a56d66c8bd4518394ab26f7c5b777fc4e5656e9a6e4299",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
+      "reviewed_against_head": "763b15fc08796512803d65346100a503550a273b"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 73561,
-      "lines": 1067,
-      "sha256": "c9c9eb6f3a8d7567aed211694e8523b26c6ed8912bcc9febb63ea2aba57416a5",
+      "bytes": 73904,
+      "lines": 1074,
+      "sha256": "7296851c4b18c9ec0162e911b78ed65342749bed220fc7c6c2810f869f7a6792",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
+      "reviewed_against_head": "763b15fc08796512803d65346100a503550a273b"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2583,9 +2583,9 @@
     },
     {
       "path": "src/RouteKeeper.Saves/SaveInventory.cs",
-      "bytes": 3734,
-      "lines": 75,
-      "sha256": "7afeda4206da6ec22e93cd73eb4f8464682f3d1fd21bf3b3975a1fa50f0578b9",
+      "bytes": 3904,
+      "lines": 77,
+      "sha256": "aa6287eb1f86964cb942e42cd7205014ccebf269a10505f37841edc2a6473bf3",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -2595,7 +2595,7 @@
         "A28",
         "A29"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "src/RouteKeeper.Tool/Compatibility.cs",
@@ -2640,7 +2640,7 @@
         "A17",
         "A25"
       ],
-      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
+      "reviewed_against_head": "763b15fc08796512803d65346100a503550a273b"
     },
     {
       "path": "src/RouteKeeper.Tool/ModBuilder.cs",
@@ -3003,9 +3003,9 @@
     },
     {
       "path": "tests/RouteKeeper.Saves.Tests/Program.cs",
-      "bytes": 3835,
-      "lines": 52,
-      "sha256": "eed52bd329c41a245c865724fce0737e72d1874e3d592b0fd0e839c44f6d57bc",
+      "bytes": 5254,
+      "lines": 78,
+      "sha256": "beba607268ea660c24cccf7e7ae9f65c93b126abe26797ee84fb4a56ae2afec4",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -3014,7 +3014,7 @@
       "findings": [
         "A09"
       ],
-      "reviewed_against_head": "06acf3ded1ce360ed8fa0bd632e5bb5ec434622e"
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "tests/RouteKeeper.Saves.Tests/RouteKeeper.Saves.Tests.csproj",
@@ -3048,7 +3048,7 @@
         "A17",
         "A20"
       ],
-      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
+      "reviewed_against_head": "763b15fc08796512803d65346100a503550a273b"
     },
     {
       "path": "tests/RouteKeeper.Tool.Tests/RouteKeeper.Tool.Tests.csproj",

@@ -1065,3 +1065,10 @@ local offline cache. Authentic gameplay remains NOT_RUN.
   ZIP entry and hash verification, unsafe paths, deterministic output, preservation
   and workspace cleanup. The fake delta does not establish real xdelta interoperability.
 - NOT_RUN: authentic game export, native gameplay and platform-specific runtime tests.
+
+## Save newline validation
+
+PASS: 24 synthetic save preservation checks, including mixed newline rejection,
+pure LF and CRLF, UTF-8 BOM, trailing newlines and lone CR rejection. The mixed
+newline regression failed against the original parser before the fix. Authentic
+save inspection and gameplay remain NOT_RUN; no game files were accessed.

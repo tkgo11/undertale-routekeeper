@@ -1086,3 +1086,8 @@ Synthetic package generation now reopens the archive before publication and chec
 its exact entry set, config and payload digest. Adversarial offline tests exercise
 fake delta failures, archive tampering, unsafe paths, deterministic metadata and
 cleanup. Authentic export and gameplay remain NOT_RUN.
+
+## Save newline validation
+
+Read-only save parsing now rejects files containing both LF and CRLF separators.
+Synthetic regression coverage preserves pure newline, BOM and trailing-newline behavior.
