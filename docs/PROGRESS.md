@@ -1096,3 +1096,9 @@ fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
 
 Read-only save parsing now rejects files containing both LF and CRLF separators.
 Synthetic regression coverage preserves pure newline, BOM and trailing-newline behavior.
+
+## Bounded watchdog executable hashing
+
+Executable identity hashing streams regular files within a configurable limit (default
+256 MiB). Oversized or unreadable images have unknown identity and cannot authorize
+arming or termination. This is an offline change; native Windows behavior remains NOT_RUN.

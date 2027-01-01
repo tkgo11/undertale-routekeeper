@@ -1080,3 +1080,9 @@ PASS: 24 synthetic save preservation checks, including mixed newline rejection,
 pure LF and CRLF, UTF-8 BOM, trailing newlines and lone CR rejection. The mixed
 newline regression failed against the original parser before the fix. Authentic
 save inspection and gameplay remain NOT_RUN; no game files were accessed.
+
+## Bounded watchdog executable hashing
+
+PASS: `python tools/runtime/test-watchdog.py` offline: five hashing and identity
+regressions passed. NOT_RUN: 21 Windows-only process tests on this Linux environment;
+no Steam or game execution was performed.

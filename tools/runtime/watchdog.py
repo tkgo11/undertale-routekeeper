@@ -14,6 +14,8 @@ import stat
 import time
 
 DOTNET_EPOCH = 504911232000000000
+DEFAULT_HASH_LIMIT = 256 * 1024 * 1024
+HASH_CHUNK_SIZE = 1024 * 1024
 
 
 class ProcessEntry(ctypes.Structure):
@@ -73,6 +75,31 @@ def safe_path(path, allow_hardlinks=False):
     return path
 
 
+def executable_hash(path, limit=DEFAULT_HASH_LIMIT):
+    """Hash a regular executable within a byte budget; unknown on refusal or IO failure."""
+    try:
+        # Refuse devices and pipes before opening them, since opening can block.
+        info = path.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            return None
+        with path.open('rb') as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+                return None
+            digest = hashlib.sha256()
+            remaining = limit
+            while True:
+                chunk = source.read(min(HASH_CHUNK_SIZE, remaining + 1))
+                if not chunk:
+                    return digest.hexdigest()
+                if len(chunk) > remaining:
+                    return None
+                digest.update(chunk)
+                remaining -= len(chunk)
+    except OSError:
+        return None
+
+
 class Process:
     def __init__(self, pid, terminate=False):
         if os.name != 'nt':
@@ -90,7 +117,7 @@ class Process:
         if not self.handle:
             raise ctypes.WinError(ctypes.get_last_error())
 
-    def identity(self):
+    def identity(self, hash_limit=DEFAULT_HASH_LIMIT):
         size = wintypes.DWORD(32768)
         buffer = ctypes.create_unicode_buffer(size.value)
         if not self.api.QueryFullProcessImageNameW(self.handle, 0, buffer, ctypes.byref(size)):
@@ -101,9 +128,14 @@ class Process:
         created = (times[0].dwHighDateTime << 32) | times[0].dwLowDateTime
         # Windows system executables legitimately have WinSxS hardlinks. This
         # read-only hash never mutates them; control/evidence files stay single-link.
-        path = safe_path(buffer.value, allow_hardlinks=True)
-        return {'path': str(path), 'ticks': created + DOTNET_EPOCH,
-                'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
+        try:
+            path = safe_path(buffer.value, allow_hardlinks=True)
+            digest = executable_hash(path, hash_limit)
+        except (OSError, ValueError):
+            return None
+        if digest is None:
+            return None
+        return {'path': str(path), 'ticks': created + DOTNET_EPOCH, 'sha256': digest}
 
     def alive(self):
         result = self.api.WaitForSingleObject(self.handle, 0)
@@ -124,7 +156,7 @@ class Process:
 
 
 def matches(actual, expected):
-    return (os.path.normcase(actual['path']) == os.path.normcase(expected['path'])
+    return (actual is not None and os.path.normcase(actual['path']) == os.path.normcase(expected['path'])
             and actual['ticks'] == expected['ticks']
             and actual['sha256'] == expected['sha256'])
 
@@ -147,6 +179,9 @@ def run(config_path):
     maximum = config.get('maximumSeconds', 300)
     if type(maximum) is not int or (config.get('sessionKind') == 'HUMAN_BETA' and not 60 <= maximum <= 7200) or (config.get('sessionKind') != 'HUMAN_BETA' and maximum != 300):
         raise ValueError('Invalid scoped absolute guardian deadline')
+    hash_limit = config.get('executableHashLimitBytes', DEFAULT_HASH_LIMIT)
+    if type(hash_limit) is not int or not 0 < hash_limit <= DEFAULT_HASH_LIMIT:
+        raise ValueError('Invalid executable hash limit')
     if config['controller']['pid'] == config['target']['pid']:
         raise ValueError('Controller cannot be termination target')
     controller = Process(config['controller']['pid'])
@@ -154,7 +189,7 @@ def run(config_path):
     armed = False
     try:
         target = Process(config['target']['pid'], terminate=True)
-        if not matches(controller.identity(), config['controller']) or not matches(target.identity(), config['target']):
+        if not matches(controller.identity(hash_limit), config['controller']) or not matches(target.identity(hash_limit), config['target']):
             raise ValueError('Process identity mismatch; no termination authorized')
         publish(root / 'ready.json', {'schema': 1, 'pid': os.getpid(), 'target': config['target'], 'startedUtc': time.time()})
         armed = True
@@ -215,7 +250,7 @@ def run(config_path):
                 publish(root / 'stop.json', {'schema': 1, 'reason': reason, 'utc': time.time(),
                                              'recovery': 'NOT_ATTEMPTED', **detail})
                 # Revalidate file identity and retained process identity immediately before kill.
-                if not matches(target.identity(), config['target']):
+                if not matches(target.identity(hash_limit), config['target']):
                     raise ValueError('Target changed; preserve ambiguous process')
                 target.stop()
                 publish(root / 'result.json', {'schema': 1, 'result': 'OWNED_PROCESS_STOPPED', 'reason': reason,
@@ -236,7 +271,7 @@ def run(config_path):
         # incomplete/non-successful, so this never authorizes save recovery.
         # Retain the same identity gate even on this failure path.
         if armed and target is not None and target.alive():
-            if not matches(target.identity(), config['target']):
+            if not matches(target.identity(hash_limit), config['target']):
                 raise ValueError('Guardian failed and target identity changed; preserve ambiguous process')
             target.stop()
         raise

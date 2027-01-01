@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 71522,
-      "lines": 1098,
-      "sha256": "feef720f0a3e68f3a273af8fccde47b9617a32b1ceeabc87be9360cc501e1a4f",
+      "bytes": 71825,
+      "lines": 1104,
+      "sha256": "9aa7778dd85c56944993c3822426f4f1388a3f6f301d29928096ea82258eb3de",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "6ee53c7e8ea72031f5af5553a40ea219ded1218a"
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 74268,
-      "lines": 1082,
-      "sha256": "0d75a39d5cd2c6c4789a13097467eeac0290667ba3aa10df93b0fea2fe2aefd8",
+      "bytes": 74518,
+      "lines": 1088,
+      "sha256": "66a59ef0bce3199e6ab0bb3655564f6e0666df9a4121380b19ff5eb5129371e9",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "6ee53c7e8ea72031f5af5553a40ea219ded1218a"
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -3857,10 +3857,10 @@
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "bytes": 15392,
-      "lines": 331,
-      "sha256": "5b16484826fc8e9917e14e467e20b3b75ff258978c0f588e39410baea62ddc51",
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "bytes": 18640,
+      "lines": 407,
+      "sha256": "66d3f6dfa12c23cdab704a87bf9e587d748f57f80e61de5076e915b75bd7c202",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/runtime/test-windows.ps1",
@@ -3922,10 +3922,10 @@
       "verified_scope": "Current maintained source/diff or complete provenance records inspected in the independent beta/audit scopes and root reconciliation; relevant offline contracts in docs/test-results.md. Inspection completion is not native/gameplay verification.",
       "limitations": "Windows/PowerShell5.1 and gameplay evidence remain separately scoped; local hashes are not external authenticity, hostile-writer TOCTOU or power-loss proof.",
       "findings": [],
-      "bytes": 13243,
-      "lines": 266,
-      "sha256": "fb56a3e07cc9231de28f931f0265cb0d2b442c542f4ca85aeba61a297fad0e6a",
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "bytes": 14722,
+      "lines": 301,
+      "sha256": "6cd5db24a6dfdf1dc861f0b85ecab8b876b162a900c69a1da63f8457d1743513",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/runtime/wine-smoke.sh",

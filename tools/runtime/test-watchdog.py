@@ -1,4 +1,5 @@
 """Native Windows guardian tests using owned harmless Python sleeper processes."""
+import hashlib
 import importlib.util
 import ctypes
 from ctypes import wintypes
@@ -6,9 +7,12 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import stat
 import sys
 import time
+import tempfile
 import unittest
+from unittest import mock
 import uuid
 
 HERE = Path(__file__).resolve().parent
@@ -17,6 +21,78 @@ watchdog = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(watchdog)
 EVIDENCE = HERE.parents[1] / '.research/windows-20261029-watchdog'
 EXE = str(Path(sys._base_executable).with_name('pythonw.exe'))  # No launcher/console-host descendants.
+
+
+class HashTests(unittest.TestCase):
+    def test_normal_file_matches_sha256_and_reads_in_chunks(self):
+        data = b'a' * (watchdog.HASH_CHUNK_SIZE + 23)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'runner.exe'
+            path.write_bytes(data)
+            original_open = Path.open
+            reads = []
+
+            class TrackedReader:
+                def __init__(self, source):
+                    self.source = source
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *args):
+                    self.source.close()
+
+                def fileno(self):
+                    return self.source.fileno()
+
+                def read(self, size):
+                    reads.append(size)
+                    return self.source.read(size)
+
+            with mock.patch.object(Path, 'open', lambda p, *args, **kwargs:
+                                   TrackedReader(original_open(p, *args, **kwargs))):
+                self.assertEqual(watchdog.executable_hash(path), hashlib.sha256(data).hexdigest())
+            self.assertGreaterEqual(len(reads), 3)
+            self.assertTrue(all(0 < size <= watchdog.HASH_CHUNK_SIZE for size in reads))
+
+    def test_over_limit_is_unknown_without_opening(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'runner.exe'
+            path.write_bytes(b'12345')
+            with mock.patch.object(Path, 'open', side_effect=AssertionError('opened oversized file')):
+                self.assertIsNone(watchdog.executable_hash(path, 4))
+
+    def test_file_growing_after_stat_is_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'runner.exe'
+            path.write_bytes(b'123456789')
+            small_info = mock.Mock(st_mode=stat.S_IFREG, st_size=4)
+            with mock.patch.object(Path, 'stat', return_value=small_info), \
+                    mock.patch.object(watchdog.os, 'fstat', return_value=small_info):
+                self.assertIsNone(watchdog.executable_hash(path, 4))
+
+    def test_process_identity_is_unknown_for_oversized_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'runner.exe'
+            path.write_bytes(b'12345')
+            process = object.__new__(watchdog.Process)
+            process.handle = 1
+            process.api = mock.Mock()
+
+            def image_name(handle, flags, buffer, size):
+                buffer.value = str(path)
+                return True
+
+            process.api.QueryFullProcessImageNameW.side_effect = image_name
+            process.api.GetProcessTimes.return_value = True
+            self.assertIsNone(process.identity(4))
+            identity = process.identity(5)
+            self.assertEqual(identity['sha256'], hashlib.sha256(b'12345').hexdigest())
+
+    def test_unknown_identity_never_matches(self):
+        expected = {'path': 'runner.exe', 'ticks': 1, 'sha256': 'a' * 64}
+        self.assertFalse(watchdog.matches(None, expected))
+        self.assertIsNone(watchdog.executable_hash(Path('missing-executable')))
 
 
 @unittest.skipUnless(os.name == 'nt', 'Actual Windows process API test')
