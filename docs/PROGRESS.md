@@ -1,5 +1,24 @@
 # Progress and resumption
 
+## Runtime locale context validation
+
+Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
+invalid field types deterministically before applying optional placeholders. English
+fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+
+## Synthetic installer recovery contracts
+
+Added isolated journal-state and interrupted-install recovery contracts, including
+external modification refusals and repeated restoration. Invalid SHA-256 text and
+empty profile identifiers now fail closed. Authentic game files were not used.
+
+## Steam discovery offline contracts
+
+PASS: synthetic Tool tests cover library paths, duplicate entries, malformed and
+missing manifests, absent installations, ordering and unchanged fixture contents.
+Discovery returns unverified hints only. Native Windows and real Steam/game runs
+are NOT_RUN; these tests do not establish compatibility or gameplay approval.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
@@ -1080,17 +1099,6 @@ fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
 
-## Synthetic installer recovery contracts
-
-Added isolated journal-state and interrupted-install recovery contracts, including
-external modification refusals and repeated restoration. Invalid SHA-256 text and
-empty profile identifiers now fail closed. Authentic game files were not used.
-
-## Runtime locale context validation
-
-Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
-invalid field types deterministically before applying optional placeholders. English
-fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
 
 ## Save newline validation
 

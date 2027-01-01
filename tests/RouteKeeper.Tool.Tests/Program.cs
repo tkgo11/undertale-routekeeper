@@ -171,6 +171,35 @@ try
         var found = SteamDiscovery.Discover([steam]);
         Assert(found.Count == 1 && found[0].BuildId == "123456" && found[0].Status == "UnverifiedCandidate");
     });
+    Check("Steam discovery handles adversarial metadata without writes or approval", () =>
+    {
+        string fixture = Path.Combine(root, "steam contracts"), steam = Path.Combine(fixture, "Steam");
+        string a = Path.Combine(fixture, OperatingSystem.IsWindows() ? "A library" : "A library\\with backslash"), b = Path.Combine(fixture, "B library"), missing = Path.Combine(fixture, "Missing game"), decoy = Path.Combine(fixture, "Decoy");
+        string Apps(string path) => Path.Combine(path, "steamapps");
+        string Game(string path) => Path.Combine(Apps(path), "common", "Undertale");
+        string Escape(string path) => path.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("\"", "\\\"", StringComparison.Ordinal);
+        foreach (string path in new[] { steam, a, b, missing, decoy }) Directory.CreateDirectory(Apps(path));
+        foreach (string path in new[] { a, b, decoy }) { Directory.CreateDirectory(Game(path)); File.WriteAllBytes(Path.Combine(Game(path), "data.win"), Data(0)); }
+        File.WriteAllBytes(Path.Combine(Game(a), "game.unx"), Data(1));
+        string config = Path.Combine(Apps(steam), "libraryfolders.vdf");
+        File.WriteAllText(config, $"\"libraryfolders\" {{ // \"path\" \"{Escape(decoy)}\"\n \"2\" {{ \"path\" \"{Escape(b)}\" }} \"1\" {{ \"path\" \"{Escape(a)}\" }} \"3\" {{ \"path\" \"{Escape(a)}\" }} \"4\" {{ \"path\" \"{Escape(missing)}\" }} \"5\" {{ \"nested\" {{ \"path\" \"{Escape(decoy)}\" }} }} }}");
+        File.WriteAllText(Path.Combine(Apps(a), "appmanifest_391540.acf"), "\"AppState\" { \"buildid\" \"123456\" }");
+        string manifestB = Path.Combine(Apps(b), "appmanifest_391540.acf");
+        string[] Snapshot() => Directory.GetFileSystemEntries(fixture, "*", SearchOption.AllDirectories).OrderBy(x => x, StringComparer.Ordinal).Select(x => Directory.Exists(x) ? x + ":directory" : x + ":" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(x)))).ToArray();
+        var before = Snapshot();
+        var found = SteamDiscovery.Discover([steam, a, steam]);
+        Assert(found.Count == 3 && found[0].DataPath == Path.Combine(Game(a), "data.win") && found[1].DataPath == Path.Combine(Game(a), "game.unx") && found[2].DataPath == Path.Combine(Game(b), "data.win"));
+        Assert(found[0].BuildId == "123456" && found[1].BuildId == "123456" && found[2].BuildId is null && found.All(x => x.Status == "UnverifiedCandidate"));
+        Assert(found.SequenceEqual(SteamDiscovery.Discover([a, steam])) && before.SequenceEqual(Snapshot()));
+        foreach (string malformed in new[] { "\"AppState\" { \"buildid\" \"999\"", "\"AppState\" { \"buildid\" \"12x\" }", "\"AppState\" { // \"buildid\" \"999\"\n \"other\" { \"buildid\" \"999\" } }", "\"AppState\" { \"buildid\" \"1\" \"buildid\" \"2\" }" })
+        {
+            File.WriteAllText(manifestB, malformed); before = Snapshot();
+            var result = SteamDiscovery.Discover([steam]);
+            Assert(result.Single(x => x.Directory == Game(b)).BuildId is null && result.All(x => x.Status == "UnverifiedCandidate") && before.SequenceEqual(Snapshot()));
+        }
+        File.WriteAllText(config, $"\"libraryfolders\" {{ \"1\" {{ \"path\" \"{Escape(a)}\" }}");
+        before = Snapshot(); Assert(SteamDiscovery.Discover([steam]).Count == 0 && before.SequenceEqual(Snapshot()));
+    });
     string runner=Path.Combine(root,"runner.bin");
     void LE16(byte[] bytes,int offset,ushort value)=>System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(bytes.AsSpan(offset),value);
     void LE32(byte[] bytes,int offset,uint value)=>System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(bytes.AsSpan(offset),value);

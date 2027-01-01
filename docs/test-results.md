@@ -1,5 +1,27 @@
 # Verification evidence
 
+## Runtime locale context validation
+
+PASS: Core offline Release tests (43/43), including invalid context schema,
+duplicate properties, malformed braces and optional placeholder behavior. PASS:
+compiled English/Korean locale verification and language-independent route policy.
+PASS: reconciled audit inventory after reviewing the changed files. Authentic
+gameplay remains NOT_RUN.
+
+## Synthetic installer recovery contracts
+
+PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
+journals, resumed installs, repeated restores, malformed journals and external
+changes while preserving the pristine backup. PASS: audit inventory after
+reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
+
+## Steam discovery offline contracts
+
+PASS: synthetic Tool tests cover library paths, duplicate entries, malformed and
+missing manifests, absent installations, ordering and unchanged fixture contents.
+Discovery returns unverified hints only. Native Windows and real Steam/game runs
+are NOT_RUN; these tests do not establish compatibility or gameplay approval.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
@@ -1059,20 +1081,6 @@ PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
 
-## Synthetic installer recovery contracts
-
-PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
-journals, resumed installs, repeated restores, malformed journals and external
-changes while preserving the pristine backup. PASS: audit inventory after
-reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
-
-## Runtime locale context validation
-
-PASS: Core offline Release tests (43/43), including invalid context schema,
-duplicate properties, malformed braces and optional placeholder behavior. PASS:
-compiled English/Korean locale verification and language-independent route policy.
-PASS: reconciled audit inventory after reviewing the changed files. Authentic
-gameplay remains NOT_RUN.
 
 ## Save newline validation
 
