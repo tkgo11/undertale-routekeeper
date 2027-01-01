@@ -1085,3 +1085,8 @@ by the unavailable Windows Desktop reference pack. No gameplay was run.
 Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
 invalid field types deterministically before applying optional placeholders. English
 fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+
+## Save newline validation
+
+Read-only save parsing now rejects files containing both LF and CRLF separators.
+Synthetic regression coverage preserves pure newline, BOM and trailing-newline behavior.
