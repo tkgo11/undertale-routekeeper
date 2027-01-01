@@ -140,6 +140,56 @@ try
             Reject(()=>SafeInstaller.Restore(Path.Combine(alias,"data.win")));Assert(SafeInstaller.Hash(target)==profile.PatchedSha256);
         });
     } else Console.WriteLine("NOT_RUN ancestor symlink reproduction: native link permission required");
+    // Each recovery scenario uses its own synthetic target and sidecars.
+    string RecoveryTarget(string name, byte current) {
+        string dir=Path.Combine(root,"recovery-"+name); Directory.CreateDirectory(dir);
+        string target=Path.Combine(dir,"data.win"); File.WriteAllBytes(target,Data(current));
+        File.WriteAllBytes(target+".routekeeper-original",Data(0)); return target;
+    }
+    string JournalPath(string target)=>target+".routekeeper.json";
+    InstallJournal RecoveryJournal(string phase, string? previous=null)=>new(1,identity.Sha256,profile.PatchedSha256!,profile.Id,phase,previous);
+    void PutJournal(string target, InstallJournal journal)=>File.WriteAllText(JournalPath(target),JsonSerializer.Serialize(journal));
+    InstallJournal GetJournal(string target)=>JsonSerializer.Deserialize<InstallJournal>(File.ReadAllText(JournalPath(target)))!;
+    void AssertBytes(string path, byte marker)=>Assert(File.ReadAllBytes(path).SequenceEqual(Data(marker)));
+    foreach(var (phase,current,previous) in new[]{("Pending",(byte)0,(byte)0),("Pending",(byte)1,(byte)0),
+        ("Pending",(byte)2,(byte)2),("Installed",(byte)1,(byte)0),("Restored",(byte)0,(byte)0)}) {
+        Check($"Recovery restores {phase} with target {current} and remains idempotent",()=>{
+            string target=RecoveryTarget(phase+current,current), old=Path.Combine(root,"recovery-old-"+phase+current);
+            File.WriteAllBytes(old,Data(previous)); PutJournal(target,RecoveryJournal(phase,SafeInstaller.Hash(old)));
+            SafeInstaller.Restore(target); AssertBytes(target,0); AssertBytes(target+".routekeeper-original",0);
+            var restored=GetJournal(target); Assert(restored.Phase=="Restored" && restored.OriginalSha256==identity.Sha256 && restored.InstalledSha256==profile.PatchedSha256 && restored.PreviousSha256==SafeInstaller.Hash(old));
+            SafeInstaller.Restore(target); AssertBytes(target,0); AssertBytes(target+".routekeeper-original",0); Assert(GetJournal(target)==restored);
+        });
+    }
+    foreach(byte current in new byte[]{0,1,2}) Check($"Interrupted install can be resumed from target {current}",()=>{
+        string target=RecoveryTarget("resume"+current,current), old=Path.Combine(root,"recovery-resume-old"+current);
+        File.WriteAllBytes(old,Data(2)); PutJournal(target,RecoveryJournal("Pending",SafeInstaller.Hash(old)));
+        SafeInstaller.Install(target,candidate,[profile],"Synthetic","test");
+        AssertBytes(target,1); AssertBytes(target+".routekeeper-original",0);
+        // A completed replacement records Installed; an already-replaced target may retain Pending until restore.
+        Assert(GetJournal(target).Phase==(current==1 ? "Pending" : "Installed"));
+        SafeInstaller.Restore(target); AssertBytes(target,0); Assert(GetJournal(target).Phase=="Restored");
+    });
+    foreach(string phase in new[]{"Pending","Installed","Restored"}) Check($"External changes block install and restore from {phase}",()=>{
+        string target=RecoveryTarget("external"+phase,3); PutJournal(target,RecoveryJournal(phase,identity.Sha256));
+        string before=File.ReadAllText(JournalPath(target));
+        Reject(()=>SafeInstaller.Restore(target)); Reject(()=>SafeInstaller.Install(target,candidate,[profile],"Synthetic","test"));
+        AssertBytes(target,3); AssertBytes(target+".routekeeper-original",0); Assert(File.ReadAllText(JournalPath(target))==before);
+    });
+    Check("Malformed and corrupted journals fail closed for install and restore",()=>{
+        string target=RecoveryTarget("invalid",0);
+        var valid=RecoveryJournal("Installed",identity.Sha256);
+        foreach(string text in new[]{"{", "null", "{}", JsonSerializer.Serialize(valid with {SchemaVersion=2}),
+            JsonSerializer.Serialize(valid with {Phase="Unknown"}), JsonSerializer.Serialize(valid with {OriginalSha256="short"}),
+            JsonSerializer.Serialize(valid with {InstalledSha256=new string('z',64)}),
+            JsonSerializer.Serialize(valid with {PreviousSha256=new string('z',64)}),
+            JsonSerializer.Serialize(valid with {ProfileId=""})}) {
+            File.WriteAllText(JournalPath(target),text);
+            void Deny(Action action) { try { action(); } catch(Exception ex) when(ex is InvalidOperationException or InvalidDataException or IOException or JsonException) { return; } throw new Exception("Expected invalid journal rejection: "+text); }
+            Deny(()=>SafeInstaller.Restore(target)); Deny(()=>SafeInstaller.Install(target,candidate,[profile],"Synthetic","test"));
+            AssertBytes(target,0); AssertBytes(target+".routekeeper-original",0); Assert(File.ReadAllText(JournalPath(target))==text);
+        }
+    });
     Check("verified install backs up pristine original", () => { SafeInstaller.Install(original, candidate, [profile], "Synthetic", "test"); Assert(SafeInstaller.Hash(original) == profile.PatchedSha256 && SafeInstaller.Hash(original + ".routekeeper-original") == identity.Sha256); });
     Check("idempotent reinstall", () => { SafeInstaller.Install(original, candidate, [profile], "Synthetic", "test"); Assert(SafeInstaller.Hash(original + ".routekeeper-original") == identity.Sha256); });
     Check("restore and repeated restore", () => { SafeInstaller.Restore(original); SafeInstaller.Restore(original); Assert(SafeInstaller.Hash(original) == identity.Sha256); });
