@@ -1059,13 +1059,6 @@ PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
 
-## Synthetic installer recovery contracts
-
-PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
-journals, resumed installs, repeated restores, malformed journals and external
-changes while preserving the pristine backup. PASS: audit inventory after
-reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
-
 ## Runtime locale context validation
 
 PASS: Core offline Release tests (43/43), including invalid context schema,
@@ -1073,6 +1066,20 @@ duplicate properties, malformed braces and optional placeholder behavior. PASS:
 compiled English/Korean locale verification and language-independent route policy.
 PASS: reconciled audit inventory after reviewing the changed files. Authentic
 gameplay remains NOT_RUN.
+
+## Synthetic installer recovery contracts
+
+PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
+journals, resumed installs, repeated restores, malformed journals and external
+changes while preserving the pristine backup. PASS: audit inventory after
+reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
+
+## Synthetic subprocess isolation
+
+PASS: RouteKeeper.Tool tests, 68 synthetic cases, including concurrent pipe
+floods, nonzero exits, timeout tree termination, cancellation cleanup and input
+hash preservation. PASS: audit inventory after reviewed digest refresh.
+NOT_RUN: authentic compilation and gameplay; native Windows behavior.
 
 ## Save newline validation
 

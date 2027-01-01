@@ -3,6 +3,23 @@ using System.Text.Json;
 using RouteKeeper.Tool;
 
 // Explicit synthetic compiler subprocess; no actual GML/game execution here.
+// The child and grandchild are this test executable, never a game compiler.
+var processMode=Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST");
+if(processMode=="grandchild") { await Task.Delay(TimeSpan.FromMinutes(2)); return 0; }
+if(processMode is "flood" or "fail" or "tree") {
+    if(processMode=="tree") {
+        var start=new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) {UseShellExecute=false};
+        start.Environment["ROUTEKEEPER_PROCESS_TEST"]="grandchild";
+        using var child=System.Diagnostics.Process.Start(start)!;
+        File.WriteAllText(Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER")!,child.Id.ToString());
+        await Task.Delay(TimeSpan.FromMinutes(2));
+        return 0;
+    }
+    string diagnostic=new('Q',8192);
+    await Task.WhenAll(Task.Run(()=>{for(int i=0;i<256;i++) Console.Out.Write(diagnostic);}),
+        Task.Run(()=>{for(int i=0;i<256;i++) Console.Error.Write(diagnostic);}));
+    return processMode=="fail"?37:0;
+}
 var mockFixture=Environment.GetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_COMPILER");
 if(mockFixture is not null && args.FirstOrDefault() is "--version" or "load") {
     if(args[0]=="--version"){Console.WriteLine(Environment.GetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_VERSION")??"0.9.2.0");return 0;}
@@ -10,6 +27,11 @@ if(mockFixture is not null && args.FirstOrDefault() is "--version" or "load") {
         string diagnostic=new('x',8192);
         for(int n=0;n<256;n++){Console.Error.Write(diagnostic);Console.Out.Write(diagnostic);}
     }
+    if(Environment.GetEnvironmentVariable("ROUTEKEEPER_BUILD_CANCEL")=="1") {
+        File.WriteAllText(Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER")!,"ready");
+        await Task.Delay(TimeSpan.FromMinutes(2));
+    }
+    if(Environment.GetEnvironmentVariable("ROUTEKEEPER_BUILD_FAIL")=="1") { Console.Error.Write(new string('Q',100000)); return 37; }
     int outputIndex=Array.IndexOf(args,"-o");
     if(outputIndex>=0)File.Copy(mockFixture,args[outputIndex+1],false);
     return 0;
@@ -49,6 +71,42 @@ try
         }
         using var discarded=new StringReader(new string('y',100000));
         Assert(ProcessOutput.DrainAsync(discarded).GetAwaiter().GetResult()==new ProcessOutput.Result("",true)&&discarded.Read()==-1);
+    });
+    Check("Synthetic subprocesses isolate floods, failures and process trees",()=>{
+        string executable=Environment.ProcessPath!, marker=Path.Combine(root,"child.pid");
+        string? oldMode=Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST");
+        string? oldMarker=Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER");
+        var originalOut=Console.Out; var originalError=Console.Error;
+        using var output=new StringWriter(); using var error=new StringWriter();
+        try {
+            Console.SetOut(output); Console.SetError(error);
+            foreach(string mode in new[]{"flood","fail"}) {
+                Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST",mode);
+                foreach(bool builder in new[]{true,false}) {
+                    try {
+                        if(builder) ModBuilder.RunAsync(executable,["synthetic"],root,limit:TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
+                        else G3MPackage.Run(executable,["synthetic"],limit:TimeSpan.FromSeconds(20)).GetAwaiter().GetResult();
+                        Assert(mode=="flood");
+                    } catch(InvalidOperationException ex) { Assert(mode=="fail" && ex.Message.Length<300 && !ex.Message.Contains(new string('Q',20))); }
+                }
+            }
+            Assert(output.ToString()=="" && error.ToString()=="");
+            Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST","tree");
+            Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER",marker);
+            foreach(bool builder in new[]{true,false}) {
+                File.Delete(marker);
+                try {
+                    if(builder) ModBuilder.RunAsync(executable,["synthetic"],root,limit:TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+                    else G3MPackage.Run(executable,["synthetic"],limit:TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+                    throw new Exception("Expected timeout");
+                } catch(IOException ex) { Assert(ex.Message.Contains(builder?"limit":"timed out",StringComparison.Ordinal)); }
+                Assert(File.Exists(marker)); int pid=int.Parse(File.ReadAllText(marker));
+                Assert(SpinWait.SpinUntil(()=>{
+                    try { using var child=System.Diagnostics.Process.GetProcessById(pid); return child.HasExited || (OperatingSystem.IsLinux() && File.ReadAllText($"/proc/{pid}/stat").Split(' ')[2]=="Z"); }
+                    catch(ArgumentException) { return true; } catch(FileNotFoundException) { return true; }
+                },TimeSpan.FromSeconds(5)));
+            }
+        } finally { Console.SetOut(originalOut); Console.SetError(originalError); Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST",oldMode); Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER",oldMarker); }
     });
     Check("FORM identity, bytecode, hashes", () => Assert(identity.Size == 26 && identity.BytecodeVersion == 16 && identity.Chunks.Count == 2 && identity.Sha256.Length == 64 && identity.Md5.Length == 32));
     Check("chunk diff sees modified data", () => Assert(BuildInspector.Diff(identity, BuildInspector.Inspect(candidate)).Count == 1));
@@ -240,6 +298,16 @@ try
         Reject(()=>G3MPackage.CreateAsync(original,candidate,"missing-xdelta",output,[profile with {Status="InspectedOnly"}],"Synthetic","test").GetAwaiter().GetResult());
         Assert(!Directory.Exists(Path.GetDirectoryName(output)));
     });
+    Check("G3M subprocess failure cleans its workspace and preserves both inputs",()=>{
+        string destination=Path.Combine(root,"failed-package.zip"), beforeOriginal=SafeInstaller.Hash(original), beforeCandidate=SafeInstaller.Hash(candidate);
+        string? oldMode=Environment.GetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST");
+        try {
+            Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST","fail");
+            try { G3MPackage.CreateAsync(original,candidate,Environment.ProcessPath!,destination,[profile with {GameDataRelativePath="data.win",PatchedSha256=beforeCandidate}],"Synthetic","test").GetAwaiter().GetResult(); throw new Exception("Expected failure"); }
+            catch(InvalidOperationException ex) { Assert(ex.Message.Contains("xdelta3 failed",StringComparison.Ordinal) && !ex.Message.Contains(new string('Q',20))); }
+            Assert(!File.Exists(destination) && !Directory.EnumerateDirectories(root,".routekeeper-g3m-*").Any() && SafeInstaller.Hash(original)==beforeOriginal && SafeInstaller.Hash(candidate)==beforeCandidate);
+        } finally { Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_TEST",oldMode); }
+    });
     Check("G3M requires verified relative data location",()=>{
         var output=Path.Combine(root,"missing-location","mod.zip");
         Reject(()=>G3MPackage.CreateAsync(original,candidate,"missing-xdelta",output,[profile],"Synthetic","test").GetAwaiter().GetResult());
@@ -296,6 +364,29 @@ try
                 Environment.SetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_VERSION",previousVersion);
                 Environment.SetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_DIAGNOSTICS",previousDiagnostics);
             }
+            Check("Failed synthetic build removes its workspace and preserves input",()=>{
+                string destination=output+".failed";
+                Environment.SetEnvironmentVariable("ROUTEKEEPER_BUILD_FAIL","1");
+                try {
+                    try { ModBuilder.BuildAsync(input,destination,compiler,assets).GetAwaiter().GetResult(); throw new Exception("Expected failure"); }
+                    catch(InvalidOperationException ex) { Assert(ex.Message.Contains("exit 37",StringComparison.Ordinal) && !ex.Message.Contains(new string('Q',20))); }
+                    Assert(!File.Exists(destination) && !Directory.EnumerateDirectories(root,".routekeeper-build-*").Any() && SafeInstaller.Hash(input)==identity.Sha256);
+                } finally { Environment.SetEnvironmentVariable("ROUTEKEEPER_BUILD_FAIL",null); }
+            });
+            Check("Cancelled synthetic build removes its workspace and preserves input",()=>{
+                string marker=Path.Combine(root,"build-started"), destination=output+".cancelled";
+                Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER",marker);
+                Environment.SetEnvironmentVariable("ROUTEKEEPER_BUILD_CANCEL","1");
+                try {
+                    using var cancellation=new CancellationTokenSource();
+                    var build=ModBuilder.BuildAsync(input,destination,compiler,assets,cancellation:cancellation.Token);
+                    Assert(SpinWait.SpinUntil(()=>File.Exists(marker),TimeSpan.FromSeconds(10)));
+                    cancellation.Cancel();
+                    try { build.GetAwaiter().GetResult(); throw new Exception("Expected cancellation"); }
+                    catch(OperationCanceledException) { }
+                    Assert(!File.Exists(destination) && !Directory.EnumerateDirectories(root,".routekeeper-build-*").Any() && SafeInstaller.Hash(input)==identity.Sha256);
+                } finally { Environment.SetEnvironmentVariable("ROUTEKEEPER_BUILD_CANCEL",null); Environment.SetEnvironmentVariable("ROUTEKEEPER_PROCESS_MARKER",null); }
+            });
             if (!OperatingSystem.IsWindows()) Check("Source builder refuses linked output ancestors before compilation",()=>{
                 string physical=Path.Combine(root,"builder-physical"),alias=Path.Combine(root,"builder-alias");Directory.CreateDirectory(physical);Directory.CreateSymbolicLink(alias,physical);
                 string destination=Path.Combine(alias,"candidate.win");bool refused=false;
