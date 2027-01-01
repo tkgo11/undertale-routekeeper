@@ -466,6 +466,7 @@ Check("Published localization and rule collections reject mutation",()=>{
     var model=GenocideTransitionModel.Witness(true);bool immutable=false;
     try{((IDictionary<int,int>)model.Flags)[205]=40;}catch(NotSupportedException){immutable=true;}Assert(immutable);
 });
+GuardAndPlannerContract.Run(Check);
 Console.WriteLine($"{count - failures.Count}/{count} PASS; authentic runtime: NOT_RUN");
 foreach (var failure in failures) Console.Error.WriteLine(failure);
 Environment.ExitCode = failures.Count == 0 ? 0 : 1;
