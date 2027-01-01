@@ -1086,3 +1086,8 @@ Merged current main presentation and distribution changes with runtime locale
 fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
+
+## Save newline validation
+
+Read-only save parsing now rejects files containing both LF and CRLF separators.
+Synthetic regression coverage preserves pure newline, BOM and trailing-newline behavior.

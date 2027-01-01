@@ -1065,3 +1065,10 @@ with one optional E2E skip; localization generated freshness and audit inventory
 PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
+
+## Save newline validation
+
+PASS: 24 synthetic save preservation checks, including mixed newline rejection,
+pure LF and CRLF, UTF-8 BOM, trailing newlines and lone CR rejection. The mixed
+newline regression failed against the original parser before the fix. Authentic
+save inspection and gameplay remain NOT_RUN; no game files were accessed.
