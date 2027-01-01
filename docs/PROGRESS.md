@@ -1,5 +1,11 @@
 # Progress and resumption
 
+## Runtime locale context validation
+
+Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
+invalid field types deterministically before applying optional placeholders. English
+fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+
 ## Synthetic installer recovery contracts
 
 Added isolated journal-state and interrupted-install recovery contracts, including

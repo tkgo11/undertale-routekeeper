@@ -1,5 +1,13 @@
 # Verification evidence
 
+## Runtime locale context validation
+
+PASS: Core offline Release tests (43/43), including invalid context schema,
+duplicate properties, malformed braces and optional placeholder behavior. PASS:
+compiled English/Korean locale verification and language-independent route policy.
+PASS: reconciled audit inventory after reviewing the changed files. Authentic
+gameplay remains NOT_RUN.
+
 ## Synthetic installer recovery contracts
 
 PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
