@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "audit_date": "2026-12-30",
+  "audit_date": "2027-01-01",
   "baseline_head": "818fabab978a465d2ae07ff7d054f6dcb1a667fb",
   "snapshot": "Source tree committed with this inventory; git log -1 identifies the resulting HEAD.",
   "decision": "NO-GO for current-account game smoke; see docs/code-audit.md",
@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 70747,
-      "lines": 1081,
-      "sha256": "3839c41c22bfaac3759b90d354751d82fdce91031c0c67fc2d11072260145e62",
+      "bytes": 71108,
+      "lines": 1088,
+      "sha256": "d15b58737173eba70532c0d287ed3027b37e49d435fe6c1531f862d938554bcc",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "821e10eb1a5052cc5176cdc260fa3be4db7cbccf"
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 73190,
-      "lines": 1060,
-      "sha256": "faef5265fcfedbb449d684fd6b8920cee9b889d950c5996dab791650f635c847",
+      "bytes": 73551,
+      "lines": 1067,
+      "sha256": "74cfbb9c1314753b1315ed9fc8a7ea68142cfa8fc65cd21bdc4b2a028a7fe94d",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "821e10eb1a5052cc5176cdc260fa3be4db7cbccf"
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -2737,15 +2737,16 @@
     },
     {
       "path": "src/RouteKeeper.Tool/SteamDiscovery.cs",
-      "bytes": 2679,
-      "lines": 50,
-      "sha256": "c425a4838d688050359bb3f9e66343c85062015f9dcb89b03a6abc2ab0685c81",
+      "bytes": 6072,
+      "lines": 132,
+      "sha256": "61dbaf06f085588f18aa2df0f238d7e909a5a94708aacaa8f3ce42f042c74c55",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
       "verified_scope": "Entire maintained source/configuration/test/documentation read; applicable local checks reviewed.",
       "limitations": "Offline inspection/declared checks only; no native gameplay or Windows API validation; open findings are not cleared by inspection coverage.",
-      "findings": []
+      "findings": [],
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "tests/RouteKeeper.Audit.Tests/Program.cs",
@@ -3032,9 +3033,9 @@
     },
     {
       "path": "tests/RouteKeeper.Tool.Tests/Program.cs",
-      "bytes": 28486,
-      "lines": 280,
-      "sha256": "63a7179c8170b2ef896fe6c43cd2a2df95d86e792a1359d06fd2000d23ac339f",
+      "bytes": 31839,
+      "lines": 309,
+      "sha256": "25888719e9ab8fdd610cfc2b03d93d77a2f89c219657a8d8ed0801acc5eaae5f",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "PASS",
@@ -3048,7 +3049,7 @@
         "A17",
         "A20"
       ],
-      "reviewed_against_head": "e6cfaeb3281244961023ae19bd4af1e636395de1"
+      "reviewed_against_head": "afaff89518bee71af61349c7d480dfca88596f64"
     },
     {
       "path": "tests/RouteKeeper.Tool.Tests/RouteKeeper.Tool.Tests.csproj",

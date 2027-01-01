@@ -1,5 +1,12 @@
 # Verification evidence
 
+## Steam discovery offline contracts
+
+PASS: synthetic Tool tests cover library paths, duplicate entries, malformed and
+missing manifests, absent installations, ordering and unchanged fixture contents.
+Discovery returns unverified hints only. Native Windows and real Steam/game runs
+are NOT_RUN; these tests do not establish compatibility or gameplay approval.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
