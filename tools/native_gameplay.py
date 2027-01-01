@@ -15,8 +15,53 @@ import screen_verify as s
 import windows_e2e as e
 
 
+def require_fields(value, fields, label):
+    if not isinstance(value, dict):
+        raise e.StopRun(label + ' must be an object')
+    for name, kind in fields.items():
+        if type(value.get(name)) is not kind:
+            raise e.StopRun(label + '.' + name + ' must be ' + kind.__name__)
+
+
+def validate_steps(steps):
+    if not isinstance(steps, list) or not 1 <= len(steps) <= 80:
+        raise e.StopRun('steps must be a list of 1 to 80 objects')
+    fields = dict(scenario=str, before=str, after=str, action=str, holdMs=int,
+                  timeoutMs=int, maxFrames=int, stableFrames=int)
+    for index, step in enumerate(steps):
+        label = 'steps[' + str(index) + ']'
+        require_fields(step, fields, label)
+        if 'setting' in step and step['setting'] is not None:
+            require_fields(step['setting'], dict(section=str, key=str, expected=str), label + '.setting')
+
+
+def validate_plan_shape(data, pending=False):
+    require_fields(data, dict(schema=int, id=str, version=str, case=str, runnerSha256=str,
+                              dataSha256=str, scope=str, retries=int, scenes=dict, steps=list), 'plan')
+    scenes = data['scenes']
+    if not 2 <= len(scenes) <= 80:
+        raise e.StopRun('scenes must contain 2 to 80 objects')
+    for name, ref in scenes.items():
+        if not isinstance(name, str):
+            raise e.StopRun('scene names must be strings')
+        require_fields(ref, dict(file=str, sha256=str, source=str, scope=str), 'scene ' + name)
+        if pending:
+            if 'reviewer' not in ref or ref['reviewer'] is not None:
+                raise e.StopRun('pending scene reviewer must be null')
+        elif not isinstance(ref.get('reviewer'), str):
+            raise e.StopRun('scene ' + name + '.reviewer must be str')
+        if 'space' in ref and not isinstance(ref['space'], str):
+            raise e.StopRun('scene ' + name + '.space must be str')
+    validate_steps(data['steps'])
+
+
 def load_plan(path, case):
     path=s.no_links(path);data=s.load_json(path)
+    return validate_plan(data, path, case)
+
+
+def validate_plan(data, path, case):
+    validate_plan_shape(data)
     if data.get('schema')!=1 or data.get('case')!=case or case not in ('original','patched'):
         raise e.StopRun('Native plan schema/case mismatch')
     s.token(data.get('id'));s.token(data.get('version'))

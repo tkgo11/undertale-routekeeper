@@ -34,6 +34,31 @@ class NativeContracts(unittest.TestCase):
         s.put_json(Path(str(p)+'.json'),dict(schema=1,method='CopyFromScreen',imageSha256=s.hash_file(p),clientSize=list(image.size),foregroundBefore=True,foregroundAfter=True,pid=42,ownerPid=42,runnerSha256=e.lab.RUNNER_SHA,expectedRunnerSha256=e.lab.RUNNER_SHA,processStartedUtc='2026-01-01T00:00:00Z',startedUtc='2026-01-01T00:00:01Z',finishedUtc='2026-01-01T00:00:01.001Z',dpi=96))
         return p
 
+    def test_malformed_plan_shapes_fail_before_staging(self):
+        original=copy.deepcopy(self.plan)
+        mutations=[lambda p: [], lambda p: dict(p, steps='abc'),
+                   lambda p: dict(p, scenes=[]), lambda p: dict(p, steps=[None]),
+                   lambda p: dict(p, steps=p['steps']*81),
+                   lambda p: dict(p, scenes={str(i): {} for i in range(81)}),
+                   lambda p: dict(p, schema=True), lambda p: dict(p, retries=False),
+                   lambda p: dict(p, id=3),
+                   lambda p: dict(p, scenes=dict(p['scenes'], before='bad')),
+                   lambda p: dict(p, steps=[dict(p['steps'][0], before=[])]),
+                   lambda p: dict(p, steps=[dict(p['steps'][0], holdMs=True)]),
+                   lambda p: dict(p, steps=[dict(p['steps'][0], setting=[])]),
+                   lambda p: {k:v for k,v in p.items() if k != 'steps'}]
+        for mutate in mutations:
+            self.plan=mutate(copy.deepcopy(original));self.save()
+            destination=self.root/'unstaged'
+            with self.subTest(plan=self.plan), self.assertRaisesRegex(s.EvidenceError, '.+'):
+                n.stage_plan(self.path,'original',destination)
+            self.assertFalse(destination.exists())
+        self.plan=original;self.save()
+        self.assertEqual(n.load_plan(self.path,'original'),original)
+        self.path.write_bytes(b' '* (s.MAX_JSON+1))
+        with self.assertRaises(s.EvidenceError):n.stage_plan(self.path,'original',self.root/'unstaged')
+        self.assertFalse((self.root/'unstaged').exists())
+
     def test_valid_then_one_pixel_mutation_then_restored(self):
         frame=self.frame('good.png',self.after)
         self.assertEqual(n.match(self.path,'original','after',frame,42,'2026-01-01T00:00:00Z')['result'],'MATCH')

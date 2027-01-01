@@ -55,6 +55,47 @@ class Bootstrap(unittest.TestCase):
         self.intake()
         return b.review(self.output, 'synthetic-human-claim', 'r1', 'accepted', True, True)
 
+    def test_malformed_recipe_shapes_fail_before_output(self):
+        original = copy.deepcopy(self.recipe)
+        mutations = [lambda r: [], lambda r: dict(r, captures=[]),
+                     lambda r: dict(r, captures={'before': 1, 'after': 'after.png'}),
+                     lambda r: dict(r, captures={str(i): 'x' for i in range(81)}),
+                     lambda r: dict(r, steps='abc'), lambda r: dict(r, steps=[None]),
+                     lambda r: dict(r, steps=r['steps'] * 81),
+                     lambda r: dict(r, actionHistory='x'),
+                     lambda r: dict(r, actionHistory=[None]),
+                     lambda r: dict(r, actionHistory=[dict(r['actionHistory'][0], holdMs=True)]),
+                     lambda r: dict(r, steps=[dict(r['steps'][0], before=[])]),
+                     lambda r: dict(r, schema=True), lambda r: dict(r, id=7),
+                     lambda r: {k:v for k,v in r.items() if k != 'steps'}]
+        for mutate in mutations:
+            self.recipe = mutate(copy.deepcopy(original)); self.save()
+            with self.subTest(recipe=self.recipe), self.assertRaisesRegex(s.EvidenceError, '.+'):
+                self.intake()
+            self.assertFalse(self.output.exists())
+        self.recipe = original; self.save(); b.inspect(self.path, self.data)
+        self.path.write_bytes(b' ' * (s.MAX_JSON + 1))
+        with self.assertRaises(s.EvidenceError): self.intake()
+        self.assertFalse(self.output.exists())
+
+    def test_malformed_frozen_proposal_cannot_create_review_or_export(self):
+        self.intake()
+        proposal_path = self.output / 'proposed-plan.json'
+        manifest_path = self.output / 'bootstrap.json'
+        proposal = s.load_json(proposal_path)
+        proposal['steps'] = 'bad'
+        proposal_path.write_bytes(s.canonical(proposal))
+        manifest = s.load_json(manifest_path)
+        manifest['files']['proposed-plan.json'] = s.hash_file(proposal_path)
+        manifest_path.write_bytes(s.canonical(manifest))
+        (self.output / 'bootstrap-integrity.json').write_bytes(s.canonical(dict(sha256=s.hash_file(manifest_path))))
+        with self.assertRaisesRegex(s.EvidenceError, 'steps'):
+            b.review(self.output, 'reviewer', 'r1', 'accepted', True, True)
+        self.assertFalse((self.output / 'review-r1.json').exists())
+        with self.assertRaisesRegex(s.EvidenceError, 'steps'):
+            b.export(self.output, 'r1', self.root / 'export')
+        self.assertFalse((self.root / 'export').exists())
+
     def test_valid_flow_preserves_native_pixels_and_never_certifies_gameplay(self):
         manifest = self.intake()
         self.assertEqual(manifest['result'], 'NEEDS_REVIEW')

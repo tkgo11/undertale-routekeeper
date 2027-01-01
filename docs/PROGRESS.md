@@ -1,5 +1,14 @@
 # Progress and resumption
 
+
+## Native plan schema validation — 2027-01-01 UTC
+
+PASS: offline synthetic native plan, bootstrap, acquisition, capture contract,
+Windows E2E, screen verification and source encoding tests with Pillow 11.3.0.
+Malformed and oversized plans are rejected before staging or bootstrap output;
+valid synthetic plans retain their existing behavior. Native Windows and gameplay
+verification are NOT_RUN; these tests do not establish game behavior.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
