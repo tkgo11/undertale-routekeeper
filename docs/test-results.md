@@ -1,5 +1,15 @@
 # Verification evidence
 
+## Watchdog contract fixtures follow bounded hashing — 2027-01-01 UTC
+
+- **FAIL (reproduced before fix)** — `python tools/test_watchdog_contract.py`:
+  five errors, `Process.identity() takes 1 positional argument but 2 were given`.
+- **PASS** — the same suite after the fixture fix: nine portable mocked contracts,
+  including configured and default hash limit forwarding and invalid limit refusal.
+- **PASS** — `python tools/runtime/test-watchdog.py` offline: five hashing
+  contracts passed; 21 native Windows process tests skipped on this host.
+- **NOT_RUN** — native Windows process tests and authentic game or Steam execution.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
