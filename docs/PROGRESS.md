@@ -1079,3 +1079,9 @@ Merged current main presentation and distribution changes with runtime locale
 fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
+
+## Runtime locale context validation
+
+Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
+invalid field types deterministically before applying optional placeholders. English
+fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
