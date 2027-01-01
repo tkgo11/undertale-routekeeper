@@ -64,11 +64,19 @@ class WatchdogTests(unittest.TestCase):
 
     def wait_file(self, name):
         until = time.monotonic() + 12
-        while not (self.root / name).exists():
+        while True:
+            path = self.root / name
+            if path.exists():
+                # Evidence is created exclusively before its JSON body is
+                # flushed; a reader can observe a partial file until the
+                # writer closes it, so keep polling within the same deadline.
+                try:
+                    return json.loads(path.read_text(encoding='utf-8'))
+                except (OSError, ValueError):
+                    pass
             if time.monotonic() >= until:
-                self.fail('Missing watchdog evidence: ' + name)
+                self.fail('Missing or unreadable watchdog evidence: ' + name)
             time.sleep(.05)
-        return json.loads((self.root / name).read_text(encoding='utf-8'))
 
     def tearDown(self):
         for process in self.children:

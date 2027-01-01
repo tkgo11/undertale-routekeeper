@@ -14,6 +14,7 @@ import stat
 import time
 
 DOTNET_EPOCH = 504911232000000000
+ERROR_ACCESS_DENIED = 5
 
 
 class ProcessEntry(ctypes.Structure):
@@ -113,7 +114,12 @@ class Process:
 
     def stop(self):
         if self.alive() and not self.api.TerminateProcess(self.handle, 197):
-            raise ctypes.WinError(ctypes.get_last_error())
+            error = ctypes.get_last_error()
+            # A process that exits between the liveness check and this request
+            # makes TerminateProcess fail with ERROR_ACCESS_DENIED. Only a
+            # process still alive after the refusal is a real stop failure.
+            if error != ERROR_ACCESS_DENIED or self.alive():
+                raise ctypes.WinError(error)
         if self.api.WaitForSingleObject(self.handle, 5000) != 0:
             raise TimeoutError('Owned process termination did not complete')
 

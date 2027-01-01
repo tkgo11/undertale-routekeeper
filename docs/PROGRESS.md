@@ -1,5 +1,16 @@
 # Progress and resumption
 
+## Watchdog stop and evidence polling race hardening — 2027-01-01 UTC
+
+`Process.stop()` no longer reports a stop failure when the owned process exits
+between the liveness check and `TerminateProcess`: an `ERROR_ACCESS_DENIED`
+refusal is accepted only when a recheck confirms the process is no longer alive.
+The native Windows watchdog test helper keeps polling evidence JSON until the
+writer closes the file instead of failing on a partially written read. Both
+were flaky Windows CI failures on unrelated pull requests; the guardian's
+identity gate, owned-handle termination and refusal behavior are unchanged.
+Offline mocked contracts passed. Native Windows tests remain NOT_RUN here.
+
 ## Runtime locale fallback — 2026-12-12 UTC
 
 PASS: synthetic Core tests exercise deterministic English fallback, unknown locale
