@@ -1080,6 +1080,12 @@ fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
 
+## Synthetic installer recovery contracts
+
+Added isolated journal-state and interrupted-install recovery contracts, including
+external modification refusals and repeated restoration. Invalid SHA-256 text and
+empty profile identifiers now fail closed. Authentic game files were not used.
+
 ## Runtime locale context validation
 
 Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
