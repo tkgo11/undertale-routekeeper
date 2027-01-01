@@ -57,6 +57,8 @@ public static class SaveInventory
         var text=reader.ReadToEnd();
         if (text.Contains('\0')) throw new InvalidDataException("Unexpected binary save.");
         var newline = text.Contains("\r\n", StringComparison.Ordinal) ? "\r\n" : "\n";
+        if (newline == "\r\n" && text.Replace("\r\n", "", StringComparison.Ordinal).Contains('\n'))
+            throw new InvalidDataException("Mixed newline formats.");
         var normalized = text.Replace("\r\n", "\n", StringComparison.Ordinal);
         if (normalized.Contains('\r')) throw new InvalidDataException("Unsupported newline.");
         var trailing = normalized.EndsWith('\n');
