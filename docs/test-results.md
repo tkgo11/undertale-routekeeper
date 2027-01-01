@@ -1065,3 +1065,10 @@ PASS: RouteKeeper.Tool tests, 68 synthetic cases, including concurrent pipe
 floods, nonzero exits, timeout tree termination, cancellation cleanup and input
 hash preservation. PASS: audit inventory after reviewed digest refresh.
 NOT_RUN: authentic compilation and gameplay; native Windows behavior.
+
+## Save newline validation
+
+PASS: 24 synthetic save preservation checks, including mixed newline rejection,
+pure LF and CRLF, UTF-8 BOM, trailing newlines and lone CR rejection. The mixed
+newline regression failed against the original parser before the fix. Authentic
+save inspection and gameplay remain NOT_RUN; no game files were accessed.

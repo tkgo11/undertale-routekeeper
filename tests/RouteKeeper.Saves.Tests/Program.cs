@@ -1,4 +1,5 @@
 using RouteKeeper.Saves;
+using System.Text;
 
 if (args is ["--authentic", var inputDirectory])
 {
@@ -18,6 +19,31 @@ var checks = 0;
 void Check(bool condition, string message) { if (!condition) throw new Exception(message); checks++; }
 try
 {
+    foreach (var mixed in new[] { "one\ntwo\r\nthree", "one\r\ntwo\nthree", "one\r\ntwo\n" })
+    {
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(mixed));
+        bool refused = false;
+        try { SaveInventory.ReadLines(input); } catch (InvalidDataException) { refused = true; }
+        Check(refused && input.CanRead, "Mixed LF/CRLF must be rejected without closing the stream");
+    }
+    foreach (var newline in new[] { "\n", "\r\n" })
+    foreach (var trailing in new[] { false, true })
+    foreach (var bom in new[] { false, true })
+    {
+        var text = "one" + newline + "two" + (trailing ? newline : "");
+        var bytes = Encoding.UTF8.GetBytes(text);
+        using var input = new MemoryStream(bom ? Encoding.UTF8.GetPreamble().Concat(bytes).ToArray() : bytes);
+        var parsed = SaveInventory.ReadLines(input);
+        Check(parsed.Lines.SequenceEqual(new[] { "one", "two" }) && parsed.Newline == newline &&
+            parsed.TrailingNewline == trailing && input.CanRead, "Pure newline, BOM and trailing newline parsing");
+    }
+    foreach (var text in new[] { "one\rtwo", "one\r\ntwo\r" })
+    {
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(text));
+        bool refused = false;
+        try { SaveInventory.ReadLines(input); } catch (InvalidDataException) { refused = true; }
+        Check(refused, "Lone CR must be rejected");
+    }
     File.WriteAllText(Path.Combine(directory, "file0"), "NAME\r\n0\r\n");
     File.WriteAllText(Path.Combine(directory, "system_information_962"), "synthetic history");
     var first = SaveInventory.Inspect(directory);
