@@ -190,16 +190,16 @@
     },
     {
       "path": "docs/PROGRESS.md",
-      "bytes": 71522,
-      "lines": 1098,
-      "sha256": "feef720f0a3e68f3a273af8fccde47b9617a32b1ceeabc87be9360cc501e1a4f",
+      "bytes": 71966,
+      "lines": 1107,
+      "sha256": "a24a8d0094cb025621827a966d19f86666c16e98380d3af154023d84661b0e53",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "6ee53c7e8ea72031f5af5553a40ea219ded1218a"
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "docs/audit-coverage.json",
@@ -526,16 +526,16 @@
     },
     {
       "path": "docs/test-results.md",
-      "bytes": 74268,
-      "lines": 1082,
-      "sha256": "0d75a39d5cd2c6c4789a13097467eeac0290667ba3aa10df93b0fea2fe2aefd8",
+      "bytes": 74712,
+      "lines": 1091,
+      "sha256": "7ada2c00e152a0b6bd43bca7fb980e247333d014caec8047500613080bce2bd5",
       "inspection": "COMPLETE",
       "method": "MANUAL_FULL_TEXT",
       "verification": "NOT_RUN",
       "verified_scope": "Reviewed repository presentation content and relative file targets; new CI pending.",
       "limitations": "No native/gameplay certification; rendered appearance not independently checked.",
       "findings": [],
-      "reviewed_against_head": "6ee53c7e8ea72031f5af5553a40ea219ded1218a"
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "docs/ui-fonts.md",
@@ -3198,10 +3198,10 @@
       "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 15318,
-      "lines": 259,
-      "sha256": "db55885d6d3030688961e9fd43f94a4a47886d84e09ce4e660b091c7f9fdfcb9",
-      "reviewed_against_head": "892941c6b3b523ccbd64a3a3d7e2a6903814d86a"
+      "bytes": 17352,
+      "lines": 294,
+      "sha256": "c05d25726f572fa469698a81665f225f013cd2ade7877068465c9536353d1ed1",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/native_gameplay.py",
@@ -3211,10 +3211,10 @@
       "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 15806,
-      "lines": 222,
-      "sha256": "0ab79185ee468dae8a2537638e9cfdd693c62f3a1e8cfd5cd006aef2901f0755",
-      "reviewed_against_head": "892941c6b3b523ccbd64a3a3d7e2a6903814d86a"
+      "bytes": 17869,
+      "lines": 267,
+      "sha256": "26af84aa63bef0bfee85bf469ab9a8dbe62844abb4a7d272e674e993c66380cc",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/package_beta_dependencies.py",
@@ -4164,10 +4164,10 @@
       "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 11753,
-      "lines": 214,
-      "sha256": "169b74b2a6268d82b482ee798e2d9502ee5f3bbd7af9c7b6da92b6a2b583afee",
-      "reviewed_against_head": "892941c6b3b523ccbd64a3a3d7e2a6903814d86a"
+      "bytes": 14263,
+      "lines": 255,
+      "sha256": "3ff1a33de1ae1176bdf164c0a77efa296fe2dc19af30ca20375645305634d389",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/test_native_capture_contract.py",
@@ -4190,10 +4190,10 @@
       "verified_scope": "Entire newly maintained source/reference inspected; scoped offline regressions. See docs/non-runtime-status.md.",
       "limitations": "Not native runtime, compatibility approval, or a claim that every gameplay path is proven.",
       "findings": [],
-      "bytes": 16868,
-      "lines": 225,
-      "sha256": "21c1b25c4e5958cca256a65fef04f3c5211f7320f43c5fdd7eae8a21b880e469",
-      "reviewed_against_head": "892941c6b3b523ccbd64a3a3d7e2a6903814d86a"
+      "bytes": 18448,
+      "lines": 250,
+      "sha256": "c393523dc2bd97cb68387abf4c76eac1d01d85a18a96a386552c1f73ef798ac6",
+      "reviewed_against_head": "aaef3c99e28393fe692688578114efd09c4d9b8c"
     },
     {
       "path": "tools/test_patch_path_contract.py",

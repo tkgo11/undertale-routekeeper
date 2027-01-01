@@ -5,6 +5,7 @@ Local hashes detect drift, not fabricated provenance. A human, or an explicitly
 owner-delegated agent, must review pixels, provenance and action meanings.
 """
 import argparse
+import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -33,9 +34,30 @@ def timestamp(value):
         raise s.EvidenceError('Invalid bootstrap timestamp') from error
 
 
+def validate_recipe_shape(recipe):
+    native.require_fields(recipe, dict(schema=int, id=str, version=str, case=str,
+                                      sourceProvenance=str, startingState=str,
+                                      captures=dict, steps=list, actionHistory=list), 'recipe')
+    captures = recipe['captures']
+    if not 2 <= len(captures) <= 80:
+        raise s.EvidenceError('captures must contain 2 to 80 paths')
+    for name, path in captures.items():
+        if not isinstance(name, str) or not isinstance(path, str):
+            raise s.EvidenceError('capture names and paths must be strings')
+    native.validate_steps(recipe['steps'])
+    history = recipe['actionHistory']
+    if len(history) != len(recipe['steps']):
+        raise s.EvidenceError('Every proposed step needs a bounded recorded action history')
+    for index, event in enumerate(history):
+        native.require_fields(event, dict(source=str, action=str, before=str, after=str,
+                                          holdMs=int, startedUtc=str, finishedUtc=str),
+                              'actionHistory[' + str(index) + ']')
+
+
 def inspect(recipe_path, game_data):
     recipe_path = s.no_links(recipe_path)
     recipe = s.load_json(recipe_path)
+    validate_recipe_shape(recipe)
     if recipe.get('schema') != 1 or recipe.get('case') not in ('original', 'patched'):
         raise s.EvidenceError('Unsupported bootstrap schema/case')
     for field in ('sourceProvenance', 'startingState'):
@@ -83,6 +105,11 @@ def inspect(recipe_path, game_data):
             raise s.EvidenceError('Original has no mod-only scenario')
         if step.get('before') not in scenes or step.get('after') not in scenes or step.get('action') not in ('checkpoint', *e.KEYS):
             raise s.EvidenceError('Unsupported proposed scene/action')
+        setting = step.get('setting')
+        if setting is not None and (recipe['case'] != 'patched' or setting['section'] != 'Guidance'
+                or setting['key'] not in ('schema', 'mode', 'locale', 'language', 'spoilers', 'target_route', 'target_neutral', 'target_epilogue', 'target_greeting')
+                or len(setting['expected']) > 32):
+            raise s.EvidenceError('Unsupported bounded mod-setting observer')
         timeout_limit = 60000 if step['action'] == 'checkpoint' else 15000
         for field, low, high in [('holdMs', 50, 500), ('timeoutMs', 100, timeout_limit), ('maxFrames', 2, 100), ('stableFrames', 2, 8)]:
             if type(step.get(field)) is not int or not low <= step[field] <= high:
@@ -152,9 +179,15 @@ def verified(root):
         if s.hash_file(s.child(root, relative)) != expected:
             raise s.EvidenceError('Frozen bootstrap evidence changed')
     proposal = s.load_json(root / 'proposed-plan.json')
+    native.validate_plan_shape(proposal, pending=True)
     if any(ref.get('source') != 'pending-capture-review' or ref.get('reviewer') is not None
            for ref in proposal.get('scenes', {}).values()):
         raise s.EvidenceError('Unreviewed proposal must remain non-executable')
+    candidate = copy.deepcopy(proposal)
+    for ref in candidate['scenes'].values():
+        ref['source'] = 'privately-authentic'
+        ref['reviewer'] = 'pending review'
+    native.validate_plan(candidate, root / 'proposed-plan.json', manifest['case'])
     return manifest
 
 
@@ -209,11 +242,13 @@ def export(root, request_id, output):
         raise s.EvidenceError('Exact capture collection needs accepted scoped review')
     if output.exists():
         raise s.EvidenceError('Never replace an existing exported plan')
+    for ref in plan['scenes'].values():
+        ref['source'] = 'privately-authentic'
+        ref['reviewer'] = record['reviewer']
+    native.validate_plan(plan, root / 'proposed-plan.json', manifest['case'])
     output.mkdir(parents=True, mode=0o700); (output / 'references').mkdir(mode=0o700)
     for ref in plan['scenes'].values():
         s.put(s.child(output, ref['file']), s.read(s.child(root, ref['file'])))
-        ref['source'] = 'privately-authentic'
-        ref['reviewer'] = record['reviewer']
     plan['reviewProvenance'] = dict(bootstrapSha256=record['bootstrapSha256'],
                                   reviewSha256=s.hash_file(root / ('review-' + request_id + '.json')),
                                   scope='scene-navigation-only', reviewerType=reviewer_type, method=method,
