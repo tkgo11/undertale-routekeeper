@@ -72,7 +72,7 @@ public static class G3MPackage
         finally { if (Directory.Exists(work)) Directory.Delete(work, true); }
     }
     private static readonly DateTimeOffset Epoch = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
-    private static async Task Run(string executable, string[] args)
+    internal static async Task Run(string executable, string[] args, CancellationToken cancellation = default, TimeSpan? limit = null)
     {
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (string arg in args) start.ArgumentList.Add(arg);
@@ -81,11 +81,12 @@ public static class G3MPackage
         using var process = new Process { StartInfo = start };
         try { process.Start(); }
         catch (System.ComponentModel.Win32Exception) { throw new IOException("Cannot start xdelta3."); }
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(limit ?? TimeSpan.FromMinutes(5));
         var stdout = ProcessOutput.DrainAsync(process.StandardOutput, cancellation: timeout.Token);
         var stderr = ProcessOutput.DrainAsync(process.StandardError, cancellation: timeout.Token);
         try { await Task.WhenAll(process.WaitForExitAsync(timeout.Token), stdout, stderr); }
-        catch (OperationCanceledException) { if (!process.HasExited) process.Kill(true); throw new IOException("Delta generation timed out."); }
+        catch (OperationCanceledException) { if (!process.HasExited) { process.Kill(true); await process.WaitForExitAsync(); } cancellation.ThrowIfCancellationRequested(); throw new IOException("Delta generation timed out."); }
         if (process.ExitCode != 0) throw new InvalidOperationException("xdelta3 failed; no package was installed.");
     }
 }

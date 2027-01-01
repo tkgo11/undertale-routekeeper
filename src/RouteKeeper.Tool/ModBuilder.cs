@@ -9,7 +9,7 @@ public sealed record BuildReceipt(string Profile, string InputSha256, string Out
 /// <summary>Builds a new candidate from a disposable copy; never installs or approves it.</summary>
 public static class ModBuilder
 {
-    public static async Task<BuildReceipt> BuildAsync(string source, string output, string compiler, string assetRoot, string? profileId = null)
+    public static async Task<BuildReceipt> BuildAsync(string source, string output, string compiler, string assetRoot, string? profileId = null, CancellationToken cancellation = default)
     {
         source = Path.GetFullPath(source); output = Path.GetFullPath(output); assetRoot = Path.GetFullPath(assetRoot);
         SafeInstaller.RejectLinks(source,output,assetRoot);
@@ -26,7 +26,7 @@ public static class ModBuilder
         string patch = Path.Combine(assetRoot, "integration", "patch.csx");
         string verification = Path.Combine(assetRoot, "integration", "verify.csx");
         if (!File.Exists(patch) || !File.Exists(verification)) throw new IOException("Packaged patch scripts are missing.");
-        var version = await RunAsync(compiler, ["--version"], assetRoot);
+        var version = await RunAsync(compiler, ["--version"], assetRoot, cancellation: cancellation);
         if (!System.Text.RegularExpressions.Regex.IsMatch(version.Trim(), @"\A0\.9\.2\.0(?:\+[0-9A-Za-z.-]+)?\z"))
             throw new InvalidOperationException("Compiler must be UndertaleModCli 0.9.2.0.");
         string parent = Path.GetDirectoryName(output)!;
@@ -41,9 +41,9 @@ public static class ModBuilder
             File.SetAttributes(disposableOriginal, FileAttributes.Normal);
             RequireOriginal(disposableOriginal, original.Sha256);
             // The compiler never receives the user's only original file as input.
-            await RunAsync(compiler, ["load", disposableOriginal, "-s", patch, "-o", candidate], assetRoot);
+            await RunAsync(compiler, ["load", disposableOriginal, "-s", patch, "-o", candidate], assetRoot, cancellation: cancellation);
             RequireOriginal(disposableOriginal, original.Sha256);
-            await RunAsync(compiler, ["load", candidate, "-s", verification], assetRoot, disposableOriginal);
+            await RunAsync(compiler, ["load", candidate, "-s", verification], assetRoot, disposableOriginal, cancellation);
             RequireOriginal(disposableOriginal, original.Sha256);
             var result = BuildInspector.Inspect(candidate);
             if (result.BytecodeVersion != original.BytecodeVersion) throw new InvalidDataException("Candidate bytecode differs.");
@@ -65,7 +65,7 @@ public static class ModBuilder
     {
         if (!CompatibilityRegistry.Equal(SafeInstaller.Hash(path), hash)) throw new InvalidDataException("Original changed during build.");
     }
-    private static async Task<string> RunAsync(string executable, string[] arguments, string directory, string? original = null)
+    internal static async Task<string> RunAsync(string executable, string[] arguments, string directory, string? original = null, CancellationToken cancellation = default, TimeSpan? limit = null)
     {
         var start = new ProcessStartInfo(executable)
         {
@@ -78,13 +78,15 @@ public static class ModBuilder
         catch (Win32Exception) { throw new IOException("Cannot start the specified UndertaleModCli executable."); }
         // Only the version probe needs text. Drain compile diagnostics without
         // storing them, including a child that fills stderr before stdout.
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        timeout.CancelAfter(limit ?? TimeSpan.FromMinutes(5));
         var stdout = ProcessOutput.DrainAsync(process.StandardOutput, arguments is ["--version"] ? 8192 : 0, timeout.Token);
         var stderr = ProcessOutput.DrainAsync(process.StandardError, cancellation: timeout.Token);
         try { await Task.WhenAll(process.WaitForExitAsync(timeout.Token), stdout, stderr); }
         catch (OperationCanceledException)
         {
-            if (!process.HasExited) process.Kill(entireProcessTree: true);
+            if (!process.HasExited) { process.Kill(entireProcessTree: true); await process.WaitForExitAsync(); }
+            cancellation.ThrowIfCancellationRequested();
             throw new IOException("UndertaleModCli exceeded the five-minute build limit.");
         }
         // Compiler diagnostics can contain proprietary source. Do not echo them to

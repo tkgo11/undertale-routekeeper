@@ -1058,3 +1058,10 @@ with one optional E2E skip; localization generated freshness and audit inventory
 PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
+
+## Synthetic subprocess isolation
+
+PASS: RouteKeeper.Tool tests, 68 synthetic cases, including concurrent pipe
+floods, nonzero exits, timeout tree termination, cancellation cleanup and input
+hash preservation. PASS: audit inventory after reviewed digest refresh.
+NOT_RUN: authentic compilation and gameplay; native Windows behavior.

@@ -1079,3 +1079,10 @@ Merged current main presentation and distribution changes with runtime locale
 fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
+
+## Synthetic subprocess isolation
+
+Added synthetic compiler and delta process failure contracts, including bounded
+output, process-tree timeout and build cancellation cleanup. Build cancellation
+now propagates to the child and waits for termination before workspace cleanup.
+Authentic compilation and gameplay remain NOT_RUN.
