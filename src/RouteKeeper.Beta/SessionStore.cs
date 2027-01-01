@@ -218,7 +218,9 @@ public sealed class SessionStore
     {
         string digest = OwnedFiles.Hash(JsonSerializer.SerializeToUtf8Bytes(session, BetaJson.Options));
         byte[] raw = JsonSerializer.SerializeToUtf8Bytes(new RevisionEnvelope(1, previous, digest, session), BetaJson.Options);
-        if (Directory.EnumerateFiles(folder, "revision-*.json").Sum(p => new FileInfo(p).Length) + raw.Length > 128L * 1024 * 1024)
+        var revisions = Directory.EnumerateFiles(folder, "revision-*.json").ToArray();
+        if (revisions.Length >= 10000) throw new InvalidDataException("Session revision limit reached; export and start another session.");
+        if (revisions.Sum(p => new FileInfo(p).Length) + raw.Length > 128L * 1024 * 1024)
             throw new InvalidDataException("Session history budget reached; export and start another session.");
         if (raw.Length > OwnedFiles.MaximumJsonBytes) throw new InvalidDataException("Session revision exceeds storage budget.");
         bool created = false;

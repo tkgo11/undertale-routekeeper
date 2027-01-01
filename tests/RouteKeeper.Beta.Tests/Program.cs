@@ -139,6 +139,125 @@ try
     Refuses(() => new SessionStore(Path.Combine(root, "sessions"), different).Load(id), "changed catalog cannot silently reinterpret old results");
     string evidencePath = Path.Combine(folder, reviewed.Id + ".png"); byte[] pixels = File.ReadAllBytes(evidencePath); File.AppendAllText(evidencePath, "changed");
     Refuses(() => store.Load(id), "modified attachment invalidates session evidence"); File.WriteAllBytes(evidencePath, pixels);
+    // Corrupt heads and ambiguous JSON must never be interpreted as a recovery request.
+    void BadHead(byte[] bytes, string name)
+    {
+        File.WriteAllBytes(headPath, bytes);
+        Refuses(() => store.Load(id), name);
+        Refuses(() => store.InspectPublicationRecovery(id), name + " recovery");
+        File.WriteAllBytes(headPath, head);
+    }
+    BadHead("{"u8.ToArray(), "truncated head refused");
+    BadHead("not-json"u8.ToArray(), "corrupt head refused");
+    var parsedHead = JsonSerializer.Deserialize<SessionHead>(head, BetaJson.Options)!;
+    BadHead(JsonSerializer.SerializeToUtf8Bytes(parsedHead with { Schema = 2 }, BetaJson.Options), "wrong head schema refused");
+    BadHead(JsonSerializer.SerializeToUtf8Bytes(parsedHead with { Id = Guid.NewGuid() }, BetaJson.Options), "wrong head identity refused");
+    BadHead(JsonSerializer.SerializeToUtf8Bytes(parsedHead with { RevisionSha256 = new string('0', 64) }, BetaJson.Options), "tampered head hash refused");
+    string headText = Encoding.UTF8.GetString(head);
+    BadHead(Encoding.UTF8.GetBytes(headText.Replace("\"Schema\": 1", "\"Schema\": 1, \"Schema\": 1", StringComparison.Ordinal)), "duplicate head field refused");
+    BadHead(Encoding.UTF8.GetBytes(headText.Replace("\"Schema\": 1", "\"Schema\": 1, \"Unknown\": 1", StringComparison.Ordinal)), "unknown head field refused");
+    void BadRevision(string replacement, string name)
+    {
+        byte[] bad = Encoding.UTF8.GetBytes(replacement);
+        File.WriteAllBytes(lastPath, bad);
+        File.WriteAllBytes(headPath, JsonSerializer.SerializeToUtf8Bytes(parsedHead with { RevisionSha256 = OwnedFiles.Hash(bad) }, BetaJson.Options));
+        Refuses(() => store.Load(id), name);
+        File.WriteAllBytes(lastPath, last); File.WriteAllBytes(headPath, head);
+    }
+    string revisionText = Encoding.UTF8.GetString(last);
+    BadRevision(revisionText.Replace("\"Schema\": 1", "\"Schema\": 1, \"Schema\": 1", StringComparison.Ordinal), "duplicate revision and payload fields refused");
+    BadRevision(revisionText.Replace("\"Schema\": 1", "\"Schema\": 1, \"Unknown\": 1", StringComparison.Ordinal), "unknown revision and payload fields refused");
+    byte[] flipped = (byte[])last.Clone(); flipped[flipped.Length / 2] ^= 1;
+    File.WriteAllBytes(lastPath, flipped);
+    Refuses(() => store.Load(id), "byte-flipped revision refused");
+    Refuses(() => store.InspectPublicationRecovery(id), "corrupt committed revision cannot recover");
+    File.WriteAllBytes(lastPath, last);
+    string extraRevision = Path.Combine(folder, $"revision-{session.Revision + 1:D8}.json");
+    File.WriteAllBytes(extraRevision, last);
+    Refuses(() => store.Load(id), "extra revision refuses ordinary load");
+    Refuses(() => store.InspectPublicationRecovery(id), "invalid pending revision cannot recover");
+    File.Delete(extraRevision);
+    Refuses(() => store.InspectPublicationRecovery(id), "recovery requires a pending revision");
+    Refuses(() => store.Record(id, session.Revision - 1, "f10", "exercise", TestResult.FAIL, "stale"), "stale update conflicts");
+    Refuses(() => store.ReadAttachment(id, session.Revision, "unknown"), "unknown public evidence refused");
+    Refuses(() => store.ReadPrivateAttachment(id, session.Revision, "unknown"), "unknown private evidence refused");
+    Refuses(() => store.ReadPrivateAttachment(id, session.Revision - 1, reviewed.Id), "private evidence requires current revision");
+    Refuses(() => Screenshot.Sanitize(new byte[Screenshot.MaximumBytes + 1]), "oversized PNG refused");
+    File.WriteAllBytes(evidencePath, Screenshot.Sanitize(Png("", color: 42)));
+    Refuses(() => store.ReadAttachment(id, session.Revision, reviewed.Id), "changed reviewed pixels refused for export");
+    Refuses(() => store.ReadPrivateAttachment(id, session.Revision, reviewed.Id), "changed pixels refused for private review");
+    File.WriteAllBytes(evidencePath, pixels);
+    if (!OperatingSystem.IsWindows())
+    {
+        string linkFile = Path.Combine(folder, "head-link-target");
+        File.Move(headPath, linkFile); File.CreateSymbolicLink(headPath, linkFile);
+        Refuses(() => store.Load(id), "linked head refused");
+        File.Delete(headPath); File.Move(linkFile, headPath);
+        string sessionLink = Path.Combine(root, "sessions", Guid.NewGuid().ToString("N"));
+        Directory.CreateSymbolicLink(sessionLink, folder);
+        var linkedId = Guid.ParseExact(Path.GetFileName(sessionLink), "N");
+        Refuses(() => store.Load(linkedId), "linked session folder refused");
+        Directory.Delete(sessionLink);
+        string revisionTarget = lastPath + ".target";
+        File.Move(lastPath, revisionTarget); File.CreateSymbolicLink(lastPath, revisionTarget);
+        Refuses(() => store.Load(id), "linked revision refused");
+        File.Delete(lastPath); File.Move(revisionTarget, lastPath);
+        string pixelTarget = evidencePath + ".target";
+        File.Move(evidencePath, pixelTarget); File.CreateSymbolicLink(evidencePath, pixelTarget);
+        Refuses(() => store.ReadPrivateAttachment(id, session.Revision, reviewed.Id), "linked attachment refused");
+        File.Delete(evidencePath); File.Move(pixelTarget, evidencePath);
+
+    }
+    var recoverySession = store.Create(config);
+    string recoveryFolder = Path.Combine(root, "sessions", recoverySession.Id.ToString("N"));
+    byte[] oldHead = File.ReadAllBytes(Path.Combine(recoveryFolder, "head.json"));
+    recoverySession = store.Record(recoverySession.Id, 0, "f10", "exercise", TestResult.PASS, "pending");
+    File.WriteAllBytes(Path.Combine(recoveryFolder, "head.json"), oldHead);
+    var candidate = store.InspectPublicationRecovery(recoverySession.Id);
+    Check(candidate.PendingRevision == 1 && candidate.OldHeadSha256 == OwnedFiles.Hash(oldHead), "inspect returns validated pending revision");
+    Refuses(() => store.RecoverPublication(recoverySession.Id, candidate.OldHeadSha256, new string('0', 64), "RECOVER SESSION " + recoverySession.Id.ToString("N")), "changed recovery candidate refused");
+    Refuses(() => store.RecoverPublication(recoverySession.Id, candidate.OldHeadSha256, candidate.PendingSha256, "yes"), "recovery requires exact phrase");
+    Check(store.RecoverPublication(recoverySession.Id, candidate.OldHeadSha256, candidate.PendingSha256, "RECOVER SESSION " + recoverySession.Id.ToString("N")).Revision == 1, "reviewed pending revision recovered");
+    Refuses(() => store.InspectPublicationRecovery(recoverySession.Id), "recovered publication has no pending revision");
+    store.Delete(recoverySession.Id, 1, "DELETE " + recoverySession.Id.ToString("N"));
+    // Construct valid synthetic chains directly so the storage limits are tested at
+    // their real boundaries without thousands of quadratic Update calls.
+    void BoundaryChain(int count, int paddedSize, Action<BetaSession, string> verify)
+    {
+        var seed = store.Create(config);
+        string dir = Path.Combine(root, "sessions", seed.Id.ToString("N"));
+        string previous = ""; BetaSession value = seed;
+        for (int i = 0; i < count; i++)
+        {
+            value = seed with { Revision = i };
+            byte[] payload = JsonSerializer.SerializeToUtf8Bytes(value, BetaJson.Options);
+            byte[] raw = JsonSerializer.SerializeToUtf8Bytes(new RevisionEnvelope(1, previous, OwnedFiles.Hash(payload), value), BetaJson.Options);
+            if (paddedSize > 0)
+            {
+                int length = raw.Length; Array.Resize(ref raw, paddedSize);
+                raw.AsSpan(length).Fill((byte)' ');
+            }
+            File.WriteAllBytes(Path.Combine(dir, $"revision-{i:D8}.json"), raw);
+            previous = OwnedFiles.Hash(raw);
+        }
+        File.WriteAllBytes(Path.Combine(dir, "head.json"), JsonSerializer.SerializeToUtf8Bytes(new SessionHead(1, seed.Id, count - 1, previous), BetaJson.Options));
+        verify(value, dir);
+        Directory.Delete(dir, true);
+    }
+    BoundaryChain(10000, 0, (value, dir) =>
+    {
+        Check(store.Load(value.Id).Revision == 9999, "ten thousand revisions remain readable");
+        Refuses(() => store.SetState(value.Id, 9999, "Paused"), "revision limit refuses publication before writing");
+        Check(!File.Exists(Path.Combine(dir, "revision-00010000.json")), "revision limit leaves no unreadable publication");
+        File.WriteAllText(Path.Combine(dir, "revision-00010000.json"), "{}");
+        Refuses(() => store.Load(value.Id), "more than ten thousand revisions refused");
+    });
+    BoundaryChain(16, 8 * 1024 * 1024, (value, dir) =>
+    {
+        Check(store.Load(value.Id).Revision == 15, "exact 128 MiB history remains readable");
+        Refuses(() => store.SetState(value.Id, 15, "Paused"), "history budget refuses publication before writing");
+        Check(!File.Exists(Path.Combine(dir, "revision-00000016.json")), "history budget leaves no partial revision");
+    });
     session = store.SetState(id, session.Revision, "Completed");
     Refuses(() => store.Record(id, session.Revision, "f10", "confirm", TestResult.FAIL, "x"), "completed sessions are immutable");
     Refuses(() => store.SetState(id, session.Revision, "Active"), "completed session cannot be silently resumed");
