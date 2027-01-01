@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO.Compression;
 using System.Text.Json;
+using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 
 namespace RouteKeeper.Tool;
@@ -66,10 +67,25 @@ public static class G3MPackage
                 var entry = zip.CreateEntry("payload/routekeeper.xdelta", CompressionLevel.Optimal); entry.LastWriteTime = Epoch;
                 using var input = File.OpenRead(patch); using var destination = entry.Open(); input.CopyTo(destination);
             }
+            VerifyArchive(archive, identity.Sha256, SafeInstaller.Hash(patch), dataPath);
             SafeInstaller.RejectLinks(original,candidate,output,work,archive);
             File.Move(archive, output); // No overwrite, even when another process races.
         }
         finally { if (Directory.Exists(work)) Directory.Delete(work, true); }
+    }
+    internal static void VerifyArchive(string archive, string originalHash, string patchHash, string dataPath)
+    {
+        using var zip = ZipFile.OpenRead(archive);
+        if (zip.Entries.Count != 2 || zip.Entries.Count(e => e.FullName == "mod_config.json") != 1 ||
+            zip.Entries.Count(e => e.FullName == "payload/routekeeper.xdelta") != 1)
+            throw new InvalidDataException("Unexpected G3M archive entries.");
+        using (var reader = new StreamReader(zip.GetEntry("mod_config.json")!.Open()))
+            if (reader.ReadToEnd() != Config(originalHash, patchHash, dataPath))
+                throw new InvalidDataException("G3M config does not match verified payload.");
+        using var payload = zip.GetEntry("payload/routekeeper.xdelta")!.Open();
+        string actualHash = Convert.ToHexStringLower(SHA256.HashData(payload));
+        if (!CompatibilityRegistry.Equal(actualHash, patchHash))
+            throw new InvalidDataException("G3M payload hash mismatch.");
     }
     private static readonly DateTimeOffset Epoch = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
     private static async Task Run(string executable, string[] args)

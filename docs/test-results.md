@@ -1058,3 +1058,10 @@ with one optional E2E skip; localization generated freshness and audit inventory
 PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
+
+## G3M integrity contracts
+
+- PASS: offline synthetic Tool tests exercise fake xdelta generation and failure,
+  ZIP entry and hash verification, unsafe paths, deterministic output, preservation
+  and workspace cleanup. The fake delta does not establish real xdelta interoperability.
+- NOT_RUN: authentic game export, native gameplay and platform-specific runtime tests.

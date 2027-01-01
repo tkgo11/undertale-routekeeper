@@ -1079,3 +1079,10 @@ Merged current main presentation and distribution changes with runtime locale
 fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
+
+## G3M integrity contracts
+
+Synthetic package generation now reopens the archive before publication and checks
+its exact entry set, config and payload digest. Adversarial offline tests exercise
+fake delta failures, archive tampering, unsafe paths, deterministic metadata and
+cleanup. Authentic export and gameplay remain NOT_RUN.
