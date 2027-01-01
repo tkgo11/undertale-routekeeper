@@ -1086,6 +1086,12 @@ Added isolated journal-state and interrupted-install recovery contracts, includi
 external modification refusals and repeated restoration. Invalid SHA-256 text and
 empty profile identifiers now fail closed. Authentic game files were not used.
 
+## Runtime locale context validation
+
+Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
+invalid field types deterministically before applying optional placeholders. English
+fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+
 ## Save newline validation
 
 Read-only save parsing now rejects files containing both LF and CRLF separators.

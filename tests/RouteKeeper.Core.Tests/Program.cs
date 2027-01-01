@@ -83,6 +83,39 @@ Check("Runtime locale fallback and deterministic validation",()=>{
     Assert(TextCatalog.Get("ui.title","unknown")==TextCatalog.Get("ui.title","en"));
 });
 
+Check("Runtime context metadata rejects invalid schema deterministically",()=>{
+    var files = new Dictionary<string,string> {
+        ["en"]="{\"z\":\"Hello {name}\"}", ["ko"]="{\"z\":\"Hello\"}", ["context"]="{}"
+    };
+    void Reject(string json, string reason) {
+        files["context"] = json;
+        try { _ = new LocaleDictionaries(new[]{"ko"}, name => files[name]); throw new Exception("Invalid context accepted"); }
+        catch (InvalidDataException e) { Assert(e.Message == "context.json: " + reason, e.Message); }
+    }
+    foreach (var json in new[]{"[]", "null", "42"}) Reject(json, "expected object at root");
+    foreach (var json in new[]{"null", "[]", "42"}) Reject("{\"z\":" + json + "}", "expected metadata object");
+    foreach (var json in new[]{"null", "42", "{}", "[\"name\",null]", "[42]"})
+        Reject("{\"z\":{\"optionalPlaceholders\":" + json + "}}", "optionalPlaceholders must be an array of strings");
+    Reject("{\"z\":{},\"z\":{}}", "duplicate property");
+    Reject("{\"z\":{\"optionalPlaceholders\":[],\"optionalPlaceholders\":[]}}", "duplicate property");
+    Reject("{\"z\":{\"context\":{\"x\":1,\"x\":2}}}", "duplicate property");
+    Reject("{\"unknown\":{}}", "unknown text key");
+    Reject("{\"z\":{\"unexpected\":true}}", "unknown metadata key");
+    Reject("{\"z\":", "invalid JSON");
+    Reject("{\"z\":{\"spoilers\":false}}", "spoilers must be a string");
+    Reject("{\"z\":{\"placeholders\":[null]}}", "placeholders must be an array of strings");
+    Reject("{\"z\":{\"unexpected secret\":true}}", "unknown metadata key");
+    Reject("{\"z\":{\"unexpected\":true},\"unknown\":{}}", "unknown text key");
+    Reject("{\"unknown\":{},\"z\":{\"unexpected\":true}}", "unknown text key");
+    files["context"] = "{\"z\":{\"optionalPlaceholders\":[\"name\"]}}";
+    Assert(new LocaleDictionaries(new[]{"ko"}, name => files[name]).Get("z", "ko") == "Hello");
+    foreach (var text in new[]{"Hello {name", "Hello name}", "Hello {{name}}", "Hello {Name}"}) {
+        files["ko"] = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string,string> { ["z"] = text });
+        try { _ = new LocaleDictionaries(new[]{"ko"}, name => files[name]); throw new Exception("Malformed braces accepted"); }
+        catch (InvalidDataException e) { Assert(e.Message == "ko.json: key 'z': placeholder mismatch", e.Message); }
+    }
+});
+
 Check("Unknown initialization covers optional observations and all domain facts",()=>{
     var source=GmlRuleEmitter.EmitNativeFiles()["fact_init.gml"];
     foreach(var fact in FactDomains.KnownFacts.Concat(NeutralCatalog.Facts).Concat(NeutralGoals.Facts).Distinct())
