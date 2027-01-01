@@ -1080,17 +1080,24 @@ fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
 
+## Runtime locale context validation
+
+Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
+invalid field types deterministically before applying optional placeholders. English
+fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+
 ## Synthetic installer recovery contracts
 
 Added isolated journal-state and interrupted-install recovery contracts, including
 external modification refusals and repeated restoration. Invalid SHA-256 text and
 empty profile identifiers now fail closed. Authentic game files were not used.
 
-## Runtime locale context validation
+## G3M integrity contracts
 
-Context metadata now rejects malformed JSON, duplicate properties, unknown keys and
-invalid field types deterministically before applying optional placeholders. English
-fallback and route policy remain unchanged. Authentic gameplay remains NOT_RUN.
+Synthetic package generation now reopens the archive before publication and checks
+its exact entry set, config and payload digest. Adversarial offline tests exercise
+fake delta failures, archive tampering, unsafe paths, deterministic metadata and
+cleanup. Authentic export and gameplay remain NOT_RUN.
 
 ## Save newline validation
 

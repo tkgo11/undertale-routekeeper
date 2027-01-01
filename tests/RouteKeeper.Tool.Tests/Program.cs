@@ -1,7 +1,21 @@
 using System.Text;
+using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text.Json;
 using RouteKeeper.Tool;
 
+// Fake xdelta subprocess, restricted to synthetic fixtures created by this test.
+var deltaMode = Environment.GetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA");
+if (deltaMode is not null && args.FirstOrDefault() is "-e" or "-d") {
+    if (args[0] == "-e") {
+        if (deltaMode == "fail") return 1;
+        if (deltaMode != "missing") File.WriteAllBytes(args[4], deltaMode == "invalid" ? [1, 2, 3] : [0xd6, 0xc3, 0xc4, 0, 42]);
+    } else if (deltaMode != "missing-decoded") {
+        File.Copy(Environment.GetEnvironmentVariable("ROUTEKEEPER_FAKE_CANDIDATE")!, args[4]);
+        if (deltaMode == "mutate-copy") File.WriteAllText(args[2], "changed");
+    }
+    return 0;
+}
 // Explicit synthetic compiler subprocess; no actual GML/game execution here.
 var mockFixture=Environment.GetEnvironmentVariable("ROUTEKEEPER_SYNTHETIC_COMPILER");
 if(mockFixture is not null && args.FirstOrDefault() is "--version" or "load") {
@@ -249,6 +263,58 @@ try
         var output=Path.Combine(root,"wrong-g3m-output","mod.zip");
         Reject(()=>G3MPackage.CreateAsync(original,candidate,"missing-xdelta",output,[profile with {GameDataRelativePath="data.win",PatchedSha256=new string('0',64)}],"Synthetic","test").GetAwaiter().GetResult());
         Assert(!Directory.Exists(Path.GetDirectoryName(output)));
+    });
+    Check("G3M synthetic archive integrity and failure contracts",()=>{
+        string dir=Path.Combine(root,"g3m-contract"); Directory.CreateDirectory(dir);
+        string input=Path.Combine(dir,"original.win"), candidateFile=Path.Combine(dir,"candidate.win");
+        File.WriteAllBytes(input,Data(0)); File.WriteAllBytes(candidateFile,Data(1));
+        byte[] originalBytes=File.ReadAllBytes(input), candidateBytes=File.ReadAllBytes(candidateFile);
+        var verified=profile with { GameDataRelativePath="folder/data.win", PatchedSha256=SafeInstaller.Hash(candidateFile) };
+        string executable=Path.Combine(AppContext.BaseDirectory,"RouteKeeper.Tool.Tests"+(OperatingSystem.IsWindows()?".exe":""));
+        string? priorMode=Environment.GetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA"), priorCandidate=Environment.GetEnvironmentVariable("ROUTEKEEPER_FAKE_CANDIDATE");
+        void Create(string output)=>G3MPackage.CreateAsync(input,candidateFile,executable,output,[verified],"Synthetic","test").GetAwaiter().GetResult();
+        void Unchanged()=>Assert(File.ReadAllBytes(input).SequenceEqual(originalBytes)&&File.ReadAllBytes(candidateFile).SequenceEqual(candidateBytes)&&!Directory.EnumerateDirectories(dir,".routekeeper-g3m-*").Any());
+        try {
+            Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_CANDIDATE",candidateFile);
+            Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA","ok");
+            string first=Path.Combine(dir,"first.zip"),second=Path.Combine(dir,"second.zip");
+            Create(first); Create(second); Unchanged();
+            Assert(File.ReadAllBytes(first).SequenceEqual(File.ReadAllBytes(second)));
+            string patchHash;
+            using (var zip=ZipFile.OpenRead(first)) {
+                Assert(zip.Entries.Select(e=>e.FullName).SequenceEqual(new[]{"mod_config.json","payload/routekeeper.xdelta"}));
+                foreach(var entry in zip.Entries) { Assert(entry.LastWriteTime.DateTime==new DateTime(1980,1,1,0,0,0)); using var stream=entry.Open(); using var copy=new MemoryStream(); stream.CopyTo(copy); Assert(copy.Length>0); }
+                using var payload=zip.GetEntry("payload/routekeeper.xdelta")!.Open();
+                patchHash=Convert.ToHexStringLower(SHA256.HashData(payload));
+                using var config=JsonDocument.Parse(zip.GetEntry("mod_config.json")!.Open());
+                var file=config.RootElement.GetProperty("files")[0];
+                Assert(file.GetProperty("source_hash").GetString()=="sha256:"+patchHash && file.GetProperty("target_hash").GetString()=="sha256:"+SafeInstaller.Hash(input));
+                Assert(file.GetProperty("source").GetString()=="${mod_path}/payload/routekeeper.xdelta" && file.GetProperty("target").GetString()=="${game_path}/folder/data.win");
+            }
+            G3MPackage.VerifyArchive(first,identity.Sha256,patchHash,verified.GameDataRelativePath!);
+            string tampered=Path.Combine(dir,"tampered.zip"); File.Copy(first,tampered);
+            using(var zip=ZipFile.Open(tampered,ZipArchiveMode.Update)) zip.CreateEntry("../unexpected");
+            Reject(()=>G3MPackage.VerifyArchive(tampered,identity.Sha256,patchHash,verified.GameDataRelativePath!));
+            File.Delete(tampered); File.Copy(first,tampered);
+            using(var zip=ZipFile.Open(tampered,ZipArchiveMode.Update)) zip.CreateEntry("mod_config.json");
+            Reject(()=>G3MPackage.VerifyArchive(tampered,identity.Sha256,patchHash,verified.GameDataRelativePath!));
+            File.Delete(tampered); File.Copy(first,tampered);
+            using(var zip=ZipFile.Open(tampered,ZipArchiveMode.Update)) { zip.GetEntry("mod_config.json")!.Delete(); using var writer=new StreamWriter(zip.CreateEntry("mod_config.json").Open()); writer.Write("{}"); }
+            Reject(()=>G3MPackage.VerifyArchive(tampered,identity.Sha256,patchHash,verified.GameDataRelativePath!));
+            File.Delete(tampered); File.Copy(first,tampered);
+            using(var zip=ZipFile.Open(tampered,ZipArchiveMode.Update)) { zip.GetEntry("payload/routekeeper.xdelta")!.Delete(); using var stream=zip.CreateEntry("payload/routekeeper.xdelta").Open(); stream.WriteByte(0); }
+            Reject(()=>G3MPackage.VerifyArchive(tampered,identity.Sha256,patchHash,verified.GameDataRelativePath!));
+            foreach(string mode in new[]{"missing","invalid","missing-decoded","mutate-copy","fail"}) {
+                Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA",mode);
+                string output=Path.Combine(dir,mode+".zip"); Reject(()=>Create(output)); Assert(!File.Exists(output)); Unchanged();
+            }
+            byte[] existing=File.ReadAllBytes(first); Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA","ok");
+            Reject(()=>Create(first)); Assert(File.ReadAllBytes(first).SequenceEqual(existing)); Unchanged();
+            foreach(string path in new[]{"../data.win","a/../data.win","/data.win","a\\data.win","C:/data.win","a//data.win","./data.win","a/CON/data.win"}) {
+                bool refused=false; try { G3MPackage.CreateAsync(input,candidateFile,executable,Path.Combine(dir,"unsafe.zip"),[verified with {GameDataRelativePath=path}],"Synthetic","test").GetAwaiter().GetResult(); } catch(ArgumentException) { refused=true; }
+                Assert(refused&&!File.Exists(Path.Combine(dir,"unsafe.zip"))); Unchanged();
+            }
+        } finally { Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_DELTA",priorMode); Environment.SetEnvironmentVariable("ROUTEKEEPER_FAKE_CANDIDATE",priorCandidate); }
     });
     Check("Native verification cannot omit the exact runner pin",()=>Reject(()=>CompatibilityRegistry.RequireVerified(identity,[profile with {Platform="Windows",Architecture="x86"}],"Windows","x86")));
     string gateDir=Path.Combine(root,"runner-gate");Directory.CreateDirectory(gateDir);

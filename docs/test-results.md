@@ -1059,13 +1059,6 @@ PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
 
-## Synthetic installer recovery contracts
-
-PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
-journals, resumed installs, repeated restores, malformed journals and external
-changes while preserving the pristine backup. PASS: audit inventory after
-reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
-
 ## Runtime locale context validation
 
 PASS: Core offline Release tests (43/43), including invalid context schema,
@@ -1073,6 +1066,20 @@ duplicate properties, malformed braces and optional placeholder behavior. PASS:
 compiled English/Korean locale verification and language-independent route policy.
 PASS: reconciled audit inventory after reviewing the changed files. Authentic
 gameplay remains NOT_RUN.
+
+## Synthetic installer recovery contracts
+
+PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
+journals, resumed installs, repeated restores, malformed journals and external
+changes while preserving the pristine backup. PASS: audit inventory after
+reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.
+
+## G3M integrity contracts
+
+- PASS: offline synthetic Tool tests exercise fake xdelta generation and failure,
+  ZIP entry and hash verification, unsafe paths, deterministic output, preservation
+  and workspace cleanup. The fake delta does not establish real xdelta interoperability.
+- NOT_RUN: authentic game export, native gameplay and platform-specific runtime tests.
 
 ## Save newline validation
 
