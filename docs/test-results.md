@@ -1058,3 +1058,10 @@ with one optional E2E skip; localization generated freshness and audit inventory
 PASS: Release builds of Core, Neutral and Decisions test projects. BLOCKED: full
 solution Release build cannot restore Microsoft.WindowsDesktop.App.Ref from the
 local offline cache. Authentic gameplay remains NOT_RUN.
+
+## Synthetic installer recovery contracts
+
+PASS: Tool tests (76 synthetic checks) cover pending, installed and restored
+journals, resumed installs, repeated restores, malformed journals and external
+changes while preserving the pristine backup. PASS: audit inventory after
+reviewed hash refresh. Actual crash injection and authentic gameplay: NOT_RUN.

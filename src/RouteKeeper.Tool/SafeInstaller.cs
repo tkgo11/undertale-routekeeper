@@ -112,10 +112,11 @@ public static class SafeInstaller
     {
         if (!File.Exists(path)) return null;
         var journal = JsonSerializer.Deserialize<InstallJournal>(File.ReadAllText(path), CompatibilityRegistry.JsonOptions);
-        if (journal is null || journal.SchemaVersion != 1 || journal.OriginalSha256?.Length != 64 || journal.InstalledSha256?.Length != 64 || (journal.PreviousSha256 is not null && journal.PreviousSha256.Length != 64) ||
+        if (journal is null || journal.SchemaVersion != 1 || string.IsNullOrWhiteSpace(journal.ProfileId) || !IsSha256(journal.OriginalSha256) || !IsSha256(journal.InstalledSha256) || (journal.PreviousSha256 is not null && !IsSha256(journal.PreviousSha256)) ||
             journal.Phase is not ("Pending" or "Installed" or "Restored")) throw new InvalidDataException("Invalid installation journal.");
         return journal;
     }
+    private static bool IsSha256(string? value) => value is { Length: 64 } && value.All(c => char.IsAsciiHexDigit(c));
     private static void RequireHash(string path, string hash)
     {
         if (!File.Exists(path) || !CompatibilityRegistry.Equal(Hash(path), hash)) throw new InvalidDataException("Integrity verification failed: " + Path.GetFileName(path));
