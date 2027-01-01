@@ -1,5 +1,11 @@
 # Progress and resumption
 
+## Synthetic installer recovery contracts
+
+Added isolated journal-state and interrupted-install recovery contracts, including
+external modification refusals and repeated restoration. Invalid SHA-256 text and
+empty profile identifiers now fail closed. Authentic game files were not used.
+
 ## Steam discovery offline contracts
 
 PASS: synthetic Tool tests cover library paths, duplicate entries, malformed and
@@ -1086,6 +1092,7 @@ Merged current main presentation and distribution changes with runtime locale
 fallback validation. Reconciled the audit inventory against the combined tree.
 Offline cross-platform checks passed; the full solution build is blocked locally
 by the unavailable Windows Desktop reference pack. No gameplay was run.
+
 
 ## Save newline validation
 
